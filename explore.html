@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>탐색 — JisuLog</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blue:#4DA8DA;--blue-d:#2d8ab8;--blue-s:#d6eef9;--blue-p:#eef7fd;
+      --orange:#FFB26B;--bg:#F5F9FC;--card:#fff;--text:#1E3A4C;
+      --sub:#7A8FA0;--border:#e2edf5;--r:14px;
+      --sh:0 4px 24px rgba(77,168,218,.1);
+      --font:'Pretendard',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    button{font-family:var(--font)}
+
+    /* 헤더 */
+    header{position:sticky;top:0;z-index:100;height:58px;background:rgba(245,249,252,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+    header.sh{box-shadow:0 2px 18px rgba(77,168,218,.1)}
+    .hd{max-width:1080px;margin:0 auto;padding:0 5%;height:100%;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-size:1.22rem;font-weight:800;letter-spacing:-.4px}
+    .logo .j{color:var(--blue)}.logo .l{color:var(--orange)}
+    nav{display:flex;align-items:center;gap:1.8rem}
+    nav a{font-size:.87rem;font-weight:500;color:var(--sub);transition:color .2s}
+    nav a:hover,nav a.on{color:var(--blue);font-weight:600}
+    .nav-btn{background:var(--blue);color:#fff!important;padding:.36rem 1rem;border-radius:50px;font-weight:700!important;font-size:.83rem!important}
+    .hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .hbg span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+    .mnav{display:none;position:fixed;top:58px;left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);padding:1.2rem 5%;flex-direction:column;gap:.9rem;z-index:99}
+    .mnav.open{display:flex}
+    .mnav a{font-size:.95rem;font-weight:500;color:var(--text);padding:.3rem 0;border-bottom:1px solid var(--border)}
+    .mnav a:last-child{border:none;color:var(--blue);font-weight:700}
+
+    /* 히어로 */
+    .hero{max-width:1080px;margin:0 auto;padding:3rem 5% 1.5rem;position:relative}
+    .hero h1{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-.4px;margin-bottom:.4rem}
+    .hero h1 span{color:var(--blue)}
+    .hero p{font-size:.92rem;color:var(--sub);margin-bottom:1.6rem;max-width:540px}
+    .search-bar{display:flex;gap:.6rem;max-width:620px}
+    .search-bar input{flex:1;height:50px;border:1.5px solid var(--border);border-radius:50px;padding:0 1.4rem;font-family:var(--font);font-size:.92rem;color:var(--text);background:var(--card);outline:none;transition:border-color .2s,box-shadow .2s;box-shadow:var(--sh)}
+    .search-bar input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(77,168,218,.15)}
+    .search-bar button{height:50px;padding:0 1.6rem;background:var(--blue);color:#fff;border:none;border-radius:50px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .search-bar button:hover{background:var(--blue-d)}
+
+    /* 공통 섹션 */
+    .sec{max-width:1080px;margin:0 auto;padding:2.2rem 5% 0}
+    .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.2rem;gap:1rem}
+    .sec-title{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:.5rem;letter-spacing:-.2px}
+    .sec-sub{font-size:.78rem;color:var(--sub);font-weight:500}
+    .more{font-size:.78rem;font-weight:700;color:var(--blue);cursor:pointer}
+
+    /* 인기 도시 (큰 카드) */
+    .cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+    .city{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:var(--sh)}
+    .city:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(77,168,218,.2)}
+    .city-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem}
+    .city::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(30,58,76,.65) 0%,rgba(30,58,76,.15) 45%,transparent 70%)}
+    .city-info{position:absolute;left:1rem;right:1rem;bottom:1rem;color:#fff;z-index:1}
+    .city-flag{font-size:.7rem;font-weight:600;opacity:.9;margin-bottom:.25rem;letter-spacing:.04em}
+    .city-name{font-size:1.15rem;font-weight:800;margin-bottom:.25rem;letter-spacing:-.3px}
+    .city-meta{font-size:.72rem;opacity:.85;display:flex;gap:.6rem}
+    .cb1{background:linear-gradient(160deg,#a8d8ea,#4da8da)}
+    .cb2{background:linear-gradient(160deg,#ffd6a5,#ffb26b)}
+    .cb3{background:linear-gradient(160deg,#c7e8c5,#5dba8a)}
+    .cb4{background:linear-gradient(160deg,#e0c8f0,#9b6fc8)}
+    .cb5{background:linear-gradient(160deg,#f5c6c6,#e07070)}
+    .cb6{background:linear-gradient(160deg,#c8e8f5,#5ab0d8)}
+
+    /* 테마 탭 */
+    .theme-tabs{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:1.2rem;-webkit-overflow-scrolling:touch}
+    .theme-tabs::-webkit-scrollbar{height:0}
+    .tth{white-space:nowrap;font-size:.82rem;font-weight:600;padding:.55rem 1.1rem;border-radius:50px;border:1.5px solid var(--border);background:var(--card);color:var(--sub);cursor:pointer;transition:all .2s;flex-shrink:0}
+    .tth:hover,.tth.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 14px rgba(77,168,218,.25)}
+    .theme-panel{display:none;animation:fu .4s ease}
+    .theme-panel.on{display:block}
+    @keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* 여행 카드 (작은 버전) */
+    .trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+    .trip{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+    .trip:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(77,168,218,.15)}
+    .trip-thumb{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;font-size:2.2rem;position:relative}
+    .trip-flag{position:absolute;top:.55rem;left:.55rem;background:rgba(0,0,0,.4);color:#fff;font-size:.64rem;padding:.18rem .5rem;border-radius:50px;backdrop-filter:blur(4px);font-weight:600}
+    .trip-body{padding:.9rem 1rem;flex:1;display:flex;flex-direction:column}
+    .trip-title{font-size:.9rem;font-weight:700;margin-bottom:.35rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .trip-meta{display:flex;justify-content:space-between;font-size:.7rem;color:var(--sub);margin-bottom:.5rem}
+    .trip-cost{font-size:.8rem;font-weight:700;color:var(--blue)}
+    .trip-foot{display:flex;align-items:center;gap:.45rem;margin-top:.6rem;padding-top:.55rem;border-top:1px solid var(--border);font-size:.72rem;color:var(--sub)}
+    .trip-avatar{width:20px;height:20px;border-radius:50%;color:#fff;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .av1{background:#4da8da}.av2{background:#ffb26b}.av3{background:#5dba8a}.av4{background:#9b6fc8}.av5{background:#e07070}
+
+    /* 태그 트렌딩 */
+    .tag-cloud{display:flex;gap:.5rem;flex-wrap:wrap}
+    .tc-tag{font-size:.82rem;font-weight:700;padding:.55rem 1rem;border-radius:50px;background:var(--card);border:1.5px solid var(--border);color:var(--text);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .tc-tag:hover{background:var(--blue);color:#fff;border-color:var(--blue);transform:translateY(-2px);box-shadow:0 6px 18px rgba(77,168,218,.25)}
+    .tc-tag .cnt{font-size:.68rem;font-weight:600;opacity:.75}
+    .tc-tag.hot::before{content:'🔥';margin-right:.1rem}
+
+    /* 크리에이터 */
+    .creators{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+    .creator{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.3rem;box-shadow:var(--sh);text-align:center;transition:transform .2s,box-shadow .2s;cursor:pointer}
+    .creator:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(77,168,218,.15)}
+    .cr-avatar{width:64px;height:64px;border-radius:50%;margin:0 auto .7rem;color:#fff;font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid var(--blue-p)}
+    .cr-name{font-size:.95rem;font-weight:800;margin-bottom:.1rem}
+    .cr-id{font-size:.72rem;color:var(--sub);margin-bottom:.8rem}
+    .cr-stats{display:flex;justify-content:center;gap:1rem;font-size:.72rem;color:var(--sub);margin-bottom:.9rem}
+    .cr-stats b{color:var(--text);font-weight:800;display:block;font-size:.88rem}
+    .cr-follow{width:100%;background:var(--blue);color:#fff;border:none;padding:.55rem;border-radius:50px;font-size:.78rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .cr-follow:hover{background:var(--blue-d)}
+    .cr-follow.on{background:var(--blue-p);color:var(--blue-d);border:1.5px solid var(--blue-s)}
+
+    /* 모달 */
+    .modal-mask{position:fixed;inset:0;background:rgba(30,58,76,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:1rem}
+    .modal-mask.on{display:flex;animation:fi .2s ease}
+    @keyframes fi{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--card);border-radius:18px;width:min(880px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(30,58,76,.3);animation:su .25s ease}
+    @keyframes su{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .modal-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .mh-ttl{font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:.5rem}
+    .mh-sub{font-size:.72rem;color:var(--sub);font-weight:500;display:block;margin-top:.15rem}
+    .mh-close{background:none;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;color:var(--sub);transition:background .15s,color .15s}
+    .mh-close:hover{background:var(--bg);color:var(--text)}
+    .modal-body{padding:1.3rem 1.5rem;overflow-y:auto;flex:1}
+
+    .m-trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+    .m-empty{text-align:center;color:var(--sub);padding:2.5rem 1rem;font-size:.88rem}
+    .m-filter{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+    .m-flt{font-size:.74rem;font-weight:600;padding:.35rem .9rem;border-radius:50px;border:1.5px solid var(--border);background:var(--card);color:var(--sub);cursor:pointer;transition:all .15s}
+    .m-flt:hover,.m-flt.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+    /* footer */
+    footer{max-width:1080px;margin:3rem auto 0;padding:2rem 5% 3rem;border-top:1px solid var(--border);text-align:center;color:var(--sub);font-size:.78rem}
+
+    /* 애니메이션 */
+    .rv{opacity:0;transform:translateY(18px);transition:opacity .55s,transform .55s}
+    .rv.vis{opacity:1;transform:translateY(0)}
+
+    @media(max-width:768px){
+      nav{display:none}.hbg{display:flex}
+      .cities{grid-template-columns:repeat(2,1fr)}
+      .trips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+      .sec{padding:1.8rem 5% 0}
+    }
+  </style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="hd">
+    <a href="index.html" class="logo"><span class="j">Jisu</span><span class="l">Log</span></a>
+    <nav>
+      <a href="index.html">피드</a>
+      <a href="my-trips.html">내 여행</a>
+      <a href="explore.html" class="on">탐색</a>
+      <a href="trip-new.html" class="nav-btn">+ 새 여행</a>
+    </nav>
+    <button class="hbg" onclick="toggleNav()" aria-label="메뉴"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mn">
+  <a href="index.html" onclick="toggleNav()">피드</a>
+  <a href="my-trips.html" onclick="toggleNav()">내 여행</a>
+  <a href="explore.html" onclick="toggleNav()">탐색</a>
+  <a href="trip-new.html" onclick="toggleNav()">+ 새 여행</a>
+</div>
+
+<!-- 히어로 -->
+<section class="hero">
+  <h1>오늘은 <span>어디</span>로 떠나볼까?</h1>
+  <p>도시별, 테마별로 다른 여행자의 기록을 탐색해 보세요.</p>
+  <div class="search-bar">
+    <input type="text" placeholder="🔍  도시, 나라, 또는 해시태그 검색 (예: 교토, #가성비)"/>
+    <button>검색</button>
+  </div>
+</section>
+
+<!-- 인기 도시 -->
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">🌏 지금 인기 있는 도시</div>
+      <div class="sec-sub">최근 7일간 가장 많이 기록된 TOP 6</div>
+    </div>
+    <span class="more" onclick="openAllCities()">전체 도시 보기 →</span>
+  </div>
+  <div class="cities">
+    <div class="city rv" data-city="도쿄" onclick="openCityModal('도쿄','🇯🇵 일본',124,4.8)"><div class="city-bg cb1">🗼</div><div class="city-info"><div class="city-flag">🇯🇵 JAPAN</div><div class="city-name">도쿄</div><div class="city-meta"><span>📝 124개 기록</span><span>⭐ 4.8</span></div></div></div>
+    <div class="city rv" data-city="파리" onclick="openCityModal('파리','🇫🇷 프랑스',98,4.7)"><div class="city-bg cb2">🥐</div><div class="city-info"><div class="city-flag">🇫🇷 FRANCE</div><div class="city-name">파리</div><div class="city-meta"><span>📝 98개 기록</span><span>⭐ 4.7</span></div></div></div>
+    <div class="city rv" data-city="방콕" onclick="openCityModal('방콕','🇹🇭 태국',82,4.6)"><div class="city-bg cb3">🌴</div><div class="city-info"><div class="city-flag">🇹🇭 THAILAND</div><div class="city-name">방콕</div><div class="city-meta"><span>📝 82개 기록</span><span>⭐ 4.6</span></div></div></div>
+    <div class="city rv" data-city="교토" onclick="openCityModal('교토','🇯🇵 일본',76,4.9)"><div class="city-bg cb4">🏯</div><div class="city-info"><div class="city-flag">🇯🇵 JAPAN</div><div class="city-name">교토</div><div class="city-meta"><span>📝 76개 기록</span><span>⭐ 4.9</span></div></div></div>
+    <div class="city rv" data-city="로마" onclick="openCityModal('로마','🇮🇹 이탈리아',64,4.7)"><div class="city-bg cb5">🍕</div><div class="city-info"><div class="city-flag">🇮🇹 ITALY</div><div class="city-name">로마</div><div class="city-meta"><span>📝 64개 기록</span><span>⭐ 4.7</span></div></div></div>
+    <div class="city rv" data-city="세부" onclick="openCityModal('세부','🇵🇭 필리핀',51,4.8)"><div class="city-bg cb6">🌊</div><div class="city-info"><div class="city-flag">🇵🇭 PHILIPPINES</div><div class="city-name">세부</div><div class="city-meta"><span>📝 51개 기록</span><span>⭐ 4.8</span></div></div></div>
+  </div>
+</section>
+
+<!-- 도시별 리뷰 모달 -->
+<div class="modal-mask" id="cityModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="mh-ttl" id="cmTtl">🌏 도쿄 여행 기록</div>
+        <small class="mh-sub" id="cmSub">🇯🇵 일본 · 124개 기록 · ⭐ 4.8</small>
+      </div>
+      <button class="mh-close" onclick="closeCityModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-filter">
+        <button class="m-flt on" data-sort="latest">최신순</button>
+        <button class="m-flt" data-sort="rating">평점순</button>
+        <button class="m-flt" data-sort="cheap">가성비순</button>
+      </div>
+      <div class="m-trips" id="cmList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 전체 도시 모달 -->
+<div class="modal-mask" id="allCitiesModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="mh-ttl">🌏 전체 도시</div>
+        <small class="mh-sub">지금까지 기록된 모든 도시 · 클릭하면 해당 도시 리뷰 모아보기</small>
+      </div>
+      <button class="mh-close" onclick="closeAllCities()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cities" id="allCitiesGrid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 테마별 -->
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">✨ 테마로 찾아보기</div>
+      <div class="sec-sub">기분에 맞는 여행을 골라보세요</div>
+    </div>
+  </div>
+  <div class="theme-tabs">
+    <button class="tth on" data-t="solo">🧍 혼자여행</button>
+    <button class="tth" data-t="value">💰 가성비여행</button>
+    <button class="tth" data-t="food">🍜 미식여행</button>
+    <button class="tth" data-t="photo">📸 사진명소</button>
+    <button class="tth" data-t="nature">🌿 자연힐링</button>
+    <button class="tth" data-t="city">🌆 도시감성</button>
+  </div>
+
+  <!-- 혼자여행 -->
+  <div class="theme-panel on" id="tp-solo">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb1"><span class="trip-flag">🇯🇵 도쿄</span>🗼</div><div class="trip-body"><div class="trip-title">도쿄 3박 4일 벚꽃 여행 🌸</div><div class="trip-meta"><span>📅 2025.03</span><span>⭐ 4.9</span></div><div class="trip-cost">₩1,240,000</div><div class="trip-foot"><div class="trip-avatar av1">지</div>지수 @jisu</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb4"><span class="trip-flag">🇯🇵 교토</span>🏯</div><div class="trip-body"><div class="trip-title">교토 2박 3일 고즈넉한 힐링</div><div class="trip-meta"><span>📅 2025.04</span><span>⭐ 4.9</span></div><div class="trip-cost">₩980,000</div><div class="trip-foot"><div class="trip-avatar av4">하</div>하은 @haeun</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb3"><span class="trip-flag">🇹🇼 타이베이</span>🥟</div><div class="trip-body"><div class="trip-title">타이베이 3박 혼자 야시장 투어</div><div class="trip-meta"><span>📅 2025.10</span><span>⭐ 4.7</span></div><div class="trip-cost">₩720,000</div><div class="trip-foot"><div class="trip-avatar av3">수</div>수민 @sumin</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb6"><span class="trip-flag">🇻🇳 하노이</span>🍜</div><div class="trip-body"><div class="trip-title">하노이 3박 4일 로컬 감성 여행</div><div class="trip-meta"><span>📅 2025.11</span><span>⭐ 4.7</span></div><div class="trip-cost">₩620,000</div><div class="trip-foot"><div class="trip-avatar av1">지</div>지수 @jisu</div></div></a>
+    </div>
+  </div>
+
+  <!-- 가성비 -->
+  <div class="theme-panel" id="tp-value">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb3"><span class="trip-flag">🇹🇭 방콕</span>🌴</div><div class="trip-body"><div class="trip-title">방콕 4박 5일 가성비 미식 여행</div><div class="trip-meta"><span>📅 2025.08</span><span>⭐ 4.8</span></div><div class="trip-cost">₩890,000</div><div class="trip-foot"><div class="trip-avatar av3">수</div>수민 @sumin</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb6"><span class="trip-flag">🇻🇳 하노이</span>🍜</div><div class="trip-body"><div class="trip-title">하노이 3박 4일 로컬 감성 여행</div><div class="trip-meta"><span>📅 2025.11</span><span>⭐ 4.7</span></div><div class="trip-cost">₩620,000</div><div class="trip-foot"><div class="trip-avatar av1">지</div>지수 @jisu</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb2"><span class="trip-flag">🇲🇾 쿠알라룸푸르</span>🏙️</div><div class="trip-body"><div class="trip-title">쿠알라룸푸르 4박 스카이바 투어</div><div class="trip-meta"><span>📅 2025.07</span><span>⭐ 4.5</span></div><div class="trip-cost">₩780,000</div><div class="trip-foot"><div class="trip-avatar av2">민</div>민지 @minji</div></div></a>
+    </div>
+  </div>
+
+  <!-- 미식 -->
+  <div class="theme-panel" id="tp-food">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb5"><span class="trip-flag">🇮🇹 로마</span>🍕</div><div class="trip-body"><div class="trip-title">로마·피렌체 7박 8일 미식 기행</div><div class="trip-meta"><span>📅 2025.09</span><span>⭐ 4.6</span></div><div class="trip-cost">₩4,200,000</div><div class="trip-foot"><div class="trip-avatar av5">서</div>서연 @seoyeon</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb3"><span class="trip-flag">🇹🇭 방콕</span>🍲</div><div class="trip-body"><div class="trip-title">방콕 스트리트푸드 올데이</div><div class="trip-meta"><span>📅 2025.08</span><span>⭐ 4.8</span></div><div class="trip-cost">₩890,000</div><div class="trip-foot"><div class="trip-avatar av3">수</div>수민 @sumin</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb2"><span class="trip-flag">🇫🇷 리옹</span>🥖</div><div class="trip-body"><div class="trip-title">리옹 부숑 레스토랑 3박</div><div class="trip-meta"><span>📅 2025.06</span><span>⭐ 4.7</span></div><div class="trip-cost">₩2,300,000</div><div class="trip-foot"><div class="trip-avatar av2">민</div>민지 @minji</div></div></a>
+    </div>
+  </div>
+
+  <!-- 사진 -->
+  <div class="theme-panel" id="tp-photo">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb2"><span class="trip-flag">🇪🇸 바르셀로나</span>🎨</div><div class="trip-body"><div class="trip-title">바르셀로나 5박 가우디 아트 투어</div><div class="trip-meta"><span>📅 2025.07</span><span>⭐ 4.8</span></div><div class="trip-cost">₩3,100,000</div><div class="trip-foot"><div class="trip-avatar av3">수</div>수민 @sumin</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb1"><span class="trip-flag">🇯🇵 도쿄</span>🗼</div><div class="trip-body"><div class="trip-title">도쿄 야경 포토스팟 모음</div><div class="trip-meta"><span>📅 2025.03</span><span>⭐ 4.9</span></div><div class="trip-cost">₩1,240,000</div><div class="trip-foot"><div class="trip-avatar av1">지</div>지수 @jisu</div></div></a>
+    </div>
+  </div>
+
+  <!-- 자연 -->
+  <div class="theme-panel" id="tp-nature">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb3"><span class="trip-flag">🇵🇭 세부</span>🌊</div><div class="trip-body"><div class="trip-title">세부 4박 5일 바다·스노클링</div><div class="trip-meta"><span>📅 2025.12</span><span>⭐ 4.9</span></div><div class="trip-cost">₩1,050,000</div><div class="trip-foot"><div class="trip-avatar av2">민</div>민지 @minji</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb4"><span class="trip-flag">🇯🇵 교토</span>🏯</div><div class="trip-body"><div class="trip-title">교토 아라시야마 대나무 숲</div><div class="trip-meta"><span>📅 2025.04</span><span>⭐ 4.9</span></div><div class="trip-cost">₩980,000</div><div class="trip-foot"><div class="trip-avatar av4">하</div>하은 @haeun</div></div></a>
+    </div>
+  </div>
+
+  <!-- 도시 -->
+  <div class="theme-panel" id="tp-city">
+    <div class="trips">
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb2"><span class="trip-flag">🇫🇷 파리</span>🥐</div><div class="trip-body"><div class="trip-title">파리 5박 6일 감성 유럽 여행</div><div class="trip-meta"><span>📅 2025.06</span><span>⭐ 4.7</span></div><div class="trip-cost">₩3,500,000</div><div class="trip-foot"><div class="trip-avatar av2">민</div>민지 @minji</div></div></a>
+      <a href="trip-detail.html" class="trip"><div class="trip-thumb cb1"><span class="trip-flag">🇺🇸 뉴욕</span>🗽</div><div class="trip-body"><div class="trip-title">뉴욕 5박 맨해튼 어반 산책</div><div class="trip-meta"><span>📅 2025.10</span><span>⭐ 4.6</span></div><div class="trip-cost">₩3,900,000</div><div class="trip-foot"><div class="trip-avatar av5">서</div>서연 @seoyeon</div></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- 트렌딩 태그 -->
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">🏷️ 지금 뜨는 태그</div>
+      <div class="sec-sub">최근 일주일 사이 급상승</div>
+    </div>
+  </div>
+  <div class="tag-cloud">
+    <span class="tc-tag hot">#벚꽃여행 <span class="cnt">+214</span></span>
+    <span class="tc-tag hot">#혼자여행 <span class="cnt">+168</span></span>
+    <span class="tc-tag">#가성비여행 <span class="cnt">+121</span></span>
+    <span class="tc-tag">#카페투어 <span class="cnt">+98</span></span>
+    <span class="tc-tag">#뷰맛집 <span class="cnt">+86</span></span>
+    <span class="tc-tag">#미식여행 <span class="cnt">+72</span></span>
+    <span class="tc-tag">#사진명소 <span class="cnt">+65</span></span>
+    <span class="tc-tag">#자연힐링 <span class="cnt">+52</span></span>
+    <span class="tc-tag">#커플여행 <span class="cnt">+41</span></span>
+    <span class="tc-tag">#도시감성 <span class="cnt">+37</span></span>
+  </div>
+</section>
+
+<!-- 크리에이터 -->
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">👥 이번 주 주목할 기록자</div>
+      <div class="sec-sub">꾸준히 좋은 여행 기록을 남기는 사람들</div>
+    </div>
+  </div>
+  <div class="creators">
+    <div class="creator">
+      <div class="cr-avatar av1" style="background:#4da8da">지</div>
+      <div class="cr-name">지수</div>
+      <div class="cr-id">@jisu</div>
+      <div class="cr-stats"><div><b>7</b>여행</div><div><b>5</b>국가</div><div><b>1.2K</b>팔로워</div></div>
+      <button class="cr-follow" onclick="toggleFollow(this)">＋ 팔로우</button>
+    </div>
+    <div class="creator">
+      <div class="cr-avatar av2" style="background:#ffb26b">민</div>
+      <div class="cr-name">민지</div>
+      <div class="cr-id">@minji</div>
+      <div class="cr-stats"><div><b>12</b>여행</div><div><b>9</b>국가</div><div><b>3.4K</b>팔로워</div></div>
+      <button class="cr-follow on" onclick="toggleFollow(this)">✓ 팔로잉</button>
+    </div>
+    <div class="creator">
+      <div class="cr-avatar av3" style="background:#5dba8a">수</div>
+      <div class="cr-name">수민</div>
+      <div class="cr-id">@sumin</div>
+      <div class="cr-stats"><div><b>9</b>여행</div><div><b>7</b>국가</div><div><b>2.1K</b>팔로워</div></div>
+      <button class="cr-follow" onclick="toggleFollow(this)">＋ 팔로우</button>
+    </div>
+    <div class="creator">
+      <div class="cr-avatar av4" style="background:#9b6fc8">하</div>
+      <div class="cr-name">하은</div>
+      <div class="cr-id">@haeun</div>
+      <div class="cr-stats"><div><b>5</b>여행</div><div><b>3</b>국가</div><div><b>840</b>팔로워</div></div>
+      <button class="cr-follow" onclick="toggleFollow(this)">＋ 팔로우</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 JisuLog · 여행의 흐름을 기록하다
+</footer>
+
+<script>
+function toggleNav(){document.getElementById('mn').classList.toggle('open')}
+window.addEventListener('scroll',function(){document.getElementById('hd').classList.toggle('sh',scrollY>8)})
+
+/* 테마 탭 */
+document.querySelectorAll('.tth').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tth').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.theme-panel').forEach(p=>p.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById('tp-'+t.dataset.t).classList.add('on');
+  });
+});
+
+/* 팔로우 토글 */
+function toggleFollow(btn){
+  const on=btn.classList.toggle('on');
+  btn.textContent=on?'✓ 팔로잉':'＋ 팔로우';
+}
+
+/* 태그 클릭 */
+document.querySelectorAll('.tc-tag').forEach(t=>{
+  t.addEventListener('click',()=>{
+    const tag=t.firstChild.textContent.trim();
+    location.href='index.html?tag='+encodeURIComponent(tag);
+  });
+});
+
+/* ===== 도시별 리뷰 데이터 ===== */
+/* 도시별 여행 리스트 (실제 서비스에선 DB 쿼리) */
+const CITY_TRIPS={
+  '도쿄':[
+    {t:'도쿄 3박 4일 벚꽃 여행 🌸',d:'2025.03',r:4.9,c:1240000,th:'cb1',e:'🗼',u:'지',av:'av1',un:'지수 @jisu',tags:['#혼자여행','#사진명소']},
+    {t:'도쿄 야경 포토스팟 7곳',d:'2024.11',r:4.7,c:1180000,th:'cb1',e:'🌃',u:'서',av:'av5',un:'서연 @seoyeon',tags:['#사진명소','#도시감성']},
+    {t:'도쿄 라멘 로드 2박 3일',d:'2024.08',r:4.8,c:980000,th:'cb1',e:'🍜',u:'수',av:'av3',un:'수민 @sumin',tags:['#미식여행']},
+    {t:'도쿄 디즈니씨 3박 4일',d:'2024.05',r:4.9,c:1450000,th:'cb1',e:'🎢',u:'민',av:'av2',un:'민지 @minji',tags:['#커플여행']}
+  ],
+  '파리':[
+    {t:'파리 5박 6일 감성 유럽 여행',d:'2025.06',r:4.7,c:3500000,th:'cb2',e:'🥐',u:'민',av:'av2',un:'민지 @minji',tags:['#커플여행','#럭셔리']},
+    {t:'파리·베르사유 4박 미술관 투어',d:'2024.10',r:4.8,c:3200000,th:'cb2',e:'🖼️',u:'서',av:'av5',un:'서연 @seoyeon',tags:['#예술감성']},
+    {t:'파리 야경 & 에펠탑 3박',d:'2024.04',r:4.6,c:2800000,th:'cb2',e:'🗼',u:'하',av:'av4',un:'하은 @haeun',tags:['#사진명소']}
+  ],
+  '방콕':[
+    {t:'방콕 4박 5일 가성비 미식 여행',d:'2025.08',r:4.8,c:890000,th:'cb3',e:'🌴',u:'수',av:'av3',un:'수민 @sumin',tags:['#가성비','#미식여행']},
+    {t:'방콕 스트리트푸드 올데이',d:'2024.12',r:4.8,c:750000,th:'cb3',e:'🍲',u:'지',av:'av1',un:'지수 @jisu',tags:['#미식여행']},
+    {t:'방콕·파타야 7박 콤보',d:'2024.02',r:4.5,c:1200000,th:'cb3',e:'🏖️',u:'민',av:'av2',un:'민지 @minji',tags:['#가족여행']}
+  ],
+  '교토':[
+    {t:'교토 2박 3일 고즈넉한 힐링',d:'2025.04',r:4.9,c:980000,th:'cb4',e:'🏯',u:'하',av:'av4',un:'하은 @haeun',tags:['#혼자여행','#역사문화']},
+    {t:'교토 아라시야마 대나무 숲',d:'2024.11',r:4.9,c:920000,th:'cb4',e:'🎋',u:'지',av:'av1',un:'지수 @jisu',tags:['#자연힐링']},
+    {t:'교토 단풍 시즌 3박 4일',d:'2024.11',r:4.8,c:1100000,th:'cb4',e:'🍁',u:'수',av:'av3',un:'수민 @sumin',tags:['#단풍']}
+  ],
+  '로마':[
+    {t:'로마·피렌체 7박 8일 이탈리아 일주',d:'2025.09',r:4.6,c:4200000,th:'cb5',e:'🍕',u:'서',av:'av5',un:'서연 @seoyeon',tags:['#친구여행','#뷰맛집']},
+    {t:'로마 미식 기행 3박',d:'2024.07',r:4.7,c:2800000,th:'cb5',e:'🍝',u:'민',av:'av2',un:'민지 @minji',tags:['#미식여행']}
+  ],
+  '세부':[
+    {t:'세부 4박 5일 바다·스노클링',d:'2025.12',r:4.9,c:1050000,th:'cb6',e:'🌊',u:'민',av:'av2',un:'민지 @minji',tags:['#커플여행','#바다여행']},
+    {t:'세부 호핑투어 3박',d:'2024.08',r:4.8,c:890000,th:'cb6',e:'🐠',u:'수',av:'av3',un:'수민 @sumin',tags:['#가성비']}
+  ],
+  '바르셀로나':[
+    {t:'바르셀로나 5박 가우디 아트 투어',d:'2025.07',r:4.8,c:3100000,th:'cb2',e:'🎨',u:'수',av:'av3',un:'수민 @sumin',tags:['#예술감성']}
+  ],
+  '오사카':[
+    {t:'오사카 3박 먹방 여행',d:'2025.02',r:4.7,c:890000,th:'cb1',e:'🍣',u:'지',av:'av1',un:'지수 @jisu',tags:['#미식여행']},
+    {t:'오사카·나라 콤보 3박',d:'2024.10',r:4.6,c:950000,th:'cb1',e:'🦌',u:'하',av:'av4',un:'하은 @haeun',tags:['#가족여행']}
+  ],
+  '하노이':[
+    {t:'하노이 3박 4일 로컬 감성 여행',d:'2025.11',r:4.7,c:620000,th:'cb6',e:'🍜',u:'지',av:'av1',un:'지수 @jisu',tags:['#가성비','#카페투어']}
+  ],
+  '뉴욕':[
+    {t:'뉴욕 5박 맨해튼 어반 산책',d:'2025.10',r:4.6,c:3900000,th:'cb1',e:'🗽',u:'서',av:'av5',un:'서연 @seoyeon',tags:['#도시감성']}
+  ]
+};
+
+/* 전체 도시 리스트 (모달에서 표시) */
+const ALL_CITIES=[
+  {n:'도쿄',f:'🇯🇵 일본',e:'🗼',th:'cb1',cnt:124,r:4.8},
+  {n:'파리',f:'🇫🇷 프랑스',e:'🥐',th:'cb2',cnt:98,r:4.7},
+  {n:'방콕',f:'🇹🇭 태국',e:'🌴',th:'cb3',cnt:82,r:4.6},
+  {n:'교토',f:'🇯🇵 일본',e:'🏯',th:'cb4',cnt:76,r:4.9},
+  {n:'로마',f:'🇮🇹 이탈리아',e:'🍕',th:'cb5',cnt:64,r:4.7},
+  {n:'세부',f:'🇵🇭 필리핀',e:'🌊',th:'cb6',cnt:51,r:4.8},
+  {n:'오사카',f:'🇯🇵 일본',e:'🍣',th:'cb1',cnt:48,r:4.7},
+  {n:'바르셀로나',f:'🇪🇸 스페인',e:'🎨',th:'cb2',cnt:42,r:4.8},
+  {n:'하노이',f:'🇻🇳 베트남',e:'🍜',th:'cb6',cnt:38,r:4.7},
+  {n:'뉴욕',f:'🇺🇸 미국',e:'🗽',th:'cb1',cnt:35,r:4.6},
+  {n:'런던',f:'🇬🇧 영국',e:'🎡',th:'cb6',cnt:31,r:4.6},
+  {n:'타이베이',f:'🇹🇼 대만',e:'🥟',th:'cb3',cnt:28,r:4.7},
+  {n:'프라하',f:'🇨🇿 체코',e:'🏰',th:'cb4',cnt:25,r:4.8},
+  {n:'이스탄불',f:'🇹🇷 튀르키예',e:'🕌',th:'cb2',cnt:22,r:4.7},
+  {n:'발리',f:'🇮🇩 인도네시아',e:'🏝️',th:'cb3',cnt:20,r:4.8},
+  {n:'싱가포르',f:'🇸🇬 싱가포르',e:'🦁',th:'cb1',cnt:19,r:4.6}
+];
+
+/* ===== 도시 모달 ===== */
+let currentCityTrips=[],currentSort='latest';
+
+function openCityModal(city,flag,cnt,r){
+  document.getElementById('cmTtl').textContent=`🌏 ${city} 여행 기록`;
+  document.getElementById('cmSub').textContent=`${flag} · ${cnt}개 기록 · ⭐ ${r.toFixed(1)}`;
+  currentCityTrips=(CITY_TRIPS[city]||[]).slice();
+  currentSort='latest';
+  document.querySelectorAll('.m-flt').forEach(b=>b.classList.toggle('on',b.dataset.sort==='latest'));
+  renderCityTrips();
+  document.getElementById('cityModal').classList.add('on');
+}
+function closeCityModal(){document.getElementById('cityModal').classList.remove('on');}
+document.getElementById('cityModal').addEventListener('click',e=>{if(e.target.id==='cityModal')closeCityModal();});
+
+function renderCityTrips(){
+  const wrap=document.getElementById('cmList');
+  let list=currentCityTrips.slice();
+  if(currentSort==='rating')list.sort((a,b)=>b.r-a.r);
+  else if(currentSort==='cheap')list.sort((a,b)=>a.c-b.c);
+  else list.sort((a,b)=>b.d.localeCompare(a.d));
+  if(!list.length){wrap.innerHTML='<div class="m-empty">아직 등록된 여행 기록이 없어요. <br>첫 번째 기록자가 되어보세요!</div>';return;}
+  wrap.innerHTML=list.map(p=>`
+    <a href="trip-detail.html" class="trip">
+      <div class="trip-thumb ${p.th}"><span class="trip-flag">${p.e} ${p.t.split(' ')[0]}</span>${p.e}</div>
+      <div class="trip-body">
+        <div class="trip-title">${p.t}</div>
+        <div class="trip-meta"><span>📅 ${p.d}</span><span>⭐ ${p.r.toFixed(1)}</span></div>
+        <div class="trip-cost">₩${p.c.toLocaleString()}</div>
+        <div class="trip-foot"><div class="trip-avatar ${p.av}">${p.u}</div>${p.un}</div>
+      </div>
+    </a>
+  `).join('');
+}
+document.querySelectorAll('#cityModal .m-flt').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#cityModal .m-flt').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    currentSort=b.dataset.sort;
+    renderCityTrips();
+  });
+});
+
+/* ===== 전체 도시 모달 ===== */
+function openAllCities(){
+  const grid=document.getElementById('allCitiesGrid');
+  grid.innerHTML=ALL_CITIES.map(c=>`
+    <div class="city" onclick="closeAllCities();openCityModal('${c.n}','${c.f}',${c.cnt},${c.r})">
+      <div class="city-bg ${c.th}">${c.e}</div>
+      <div class="city-info">
+        <div class="city-flag">${c.f}</div>
+        <div class="city-name">${c.n}</div>
+        <div class="city-meta"><span>📝 ${c.cnt}</span><span>⭐ ${c.r.toFixed(1)}</span></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('allCitiesModal').classList.add('on');
+}
+function closeAllCities(){document.getElementById('allCitiesModal').classList.remove('on');}
+document.getElementById('allCitiesModal').addEventListener('click',e=>{if(e.target.id==='allCitiesModal')closeAllCities();});
+
+/* ESC로 모달 닫기 */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCityModal();closeAllCities();}
+});
+
+/* 등장 애니메이션 */
+const io=new IntersectionObserver(es=>{es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('vis'),i*60);io.unobserve(e.target);}})},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

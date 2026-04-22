@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JisuLog — 여행의 흐름을 기록하다</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blue:#4DA8DA;--blue-d:#2d8ab8;--blue-s:#d6eef9;--blue-p:#eef7fd;
+      --orange:#FFB26B;--bg:#F5F9FC;--card:#fff;--text:#1E3A4C;
+      --sub:#7A8FA0;--border:#e2edf5;--r:14px;
+      --sh:0 4px 24px rgba(77,168,218,.1);
+      --font:'Pretendard',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    img{display:block;max-width:100%}
+
+    header{position:sticky;top:0;z-index:100;height:58px;background:rgba(245,249,252,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+    header.sh{box-shadow:0 2px 18px rgba(77,168,218,.1)}
+    .hd{max-width:1080px;margin:0 auto;padding:0 5%;height:100%;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-size:1.22rem;font-weight:800;letter-spacing:-.4px}
+    .logo .j{color:var(--blue)}.logo .l{color:var(--orange)}
+    nav{display:flex;align-items:center;gap:1.8rem}
+    nav a{font-size:.87rem;font-weight:500;color:var(--sub);transition:color .2s}
+    nav a:hover,nav a.on{color:var(--blue);font-weight:600}
+    .nav-btn{background:var(--blue);color:#fff!important;padding:.36rem 1rem;border-radius:50px;font-weight:700!important;font-size:.83rem!important;transition:background .2s}
+    .nav-btn:hover{background:var(--blue-d)!important}
+    .hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .hbg span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+    .mnav{display:none;position:fixed;top:58px;left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);padding:1.2rem 5%;flex-direction:column;gap:.9rem;z-index:99;box-shadow:0 8px 20px rgba(0,0,0,.07)}
+    .mnav.open{display:flex}
+    .mnav a{font-size:.95rem;font-weight:500;color:var(--text);padding:.3rem 0;border-bottom:1px solid var(--border)}
+    .mnav a:last-child{border:none;color:var(--blue);font-weight:700}
+
+    .hero{padding:5rem 5% 3.5rem;text-align:center;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(77,168,218,.09),transparent 65%);top:-180px;right:-150px;pointer-events:none}
+    .hero::after{content:'';position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,178,107,.1),transparent 65%);bottom:-80px;left:-80px;pointer-events:none}
+    .hero-badge{display:inline-block;background:var(--blue-p);color:var(--blue-d);font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:.3rem .95rem;border-radius:50px;margin-bottom:1.6rem;border:1px solid var(--blue-s);animation:fu .5s ease both}
+    .hero h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:800;line-height:1.18;color:var(--text);margin-bottom:1rem;animation:fu .6s ease .08s both;letter-spacing:-.5px}
+    .hero h1 span{color:var(--blue)}
+    .hero p{font-size:clamp(.88rem,1.8vw,1rem);color:var(--sub);max-width:420px;margin:0 auto 2.2rem;font-weight:400;animation:fu .6s ease .16s both}
+    .hero-btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;animation:fu .6s ease .24s both}
+    .btn{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font);font-size:.88rem;font-weight:700;padding:.72rem 1.7rem;border-radius:50px;cursor:pointer;border:none;transition:transform .2s,box-shadow .2s,background .2s}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-blue{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(77,168,218,.28)}
+    .btn-blue:hover{background:var(--blue-d);box-shadow:0 10px 26px rgba(77,168,218,.36)}
+    .btn-ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+    .btn-ghost:hover{background:var(--blue-p)}
+
+    .search-wrap{max-width:1080px;margin:2.5rem auto 0;padding:0 5%;animation:fu .65s ease .3s both}
+    .search-bar{display:flex;gap:.6rem;margin-bottom:1.2rem}
+    .search-input{flex:1;height:46px;border:1.5px solid var(--border);border-radius:50px;padding:0 1.4rem;font-family:var(--font);font-size:.9rem;color:var(--text);background:var(--card);outline:none;transition:border-color .2s,box-shadow .2s}
+    .search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,168,218,.12)}
+    .search-input::placeholder{color:var(--sub)}
+    .search-btn{height:46px;padding:0 1.4rem;background:var(--blue);color:#fff;border:none;border-radius:50px;font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .search-btn:hover{background:var(--blue-d)}
+
+    .filter-bar{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.3rem;-webkit-overflow-scrolling:touch}
+    .filter-bar::-webkit-scrollbar{height:0}
+    .ftag{white-space:nowrap;font-size:.75rem;font-weight:600;padding:.35rem .85rem;border-radius:50px;border:1.5px solid var(--border);background:var(--card);color:var(--sub);cursor:pointer;transition:all .18s}
+    .ftag:hover,.ftag.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+    .sort-row{max-width:1080px;margin:.9rem auto 0;padding:0 5%;display:flex;align-items:center;justify-content:space-between}
+    .sort-row span{font-size:.82rem;color:var(--sub)}
+    .sort-btns{display:flex;gap:.4rem}
+    .srt{font-size:.78rem;font-weight:600;padding:.28rem .75rem;border-radius:50px;border:1.5px solid var(--border);background:var(--card);color:var(--sub);cursor:pointer;transition:all .18s}
+    .srt.on,.srt:hover{background:var(--blue-p);color:var(--blue);border-color:var(--blue-s)}
+
+    .feed{max-width:1080px;margin:1.6rem auto 0;padding:0 5% 5rem;columns:4 220px;gap:1.2rem}
+    .trip-card{break-inside:avoid;margin-bottom:1.2rem;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--border);cursor:pointer;transition:transform .25s,box-shadow .25s;display:block}
+    .trip-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(77,168,218,.15)}
+    .tc-thumb{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:2.4rem;position:relative}
+    .tc-thumb .tc-flag{position:absolute;top:.6rem;left:.6rem;background:rgba(0,0,0,.38);color:#fff;font-size:.65rem;padding:.18rem .5rem;border-radius:50px;backdrop-filter:blur(4px)}
+    .th1{background:linear-gradient(140deg,#a8d8ea,#4da8da)}
+    .th2{background:linear-gradient(140deg,#ffd6a5,#ffb26b)}
+    .th3{background:linear-gradient(140deg,#c7e8c5,#5dba8a)}
+    .th4{background:linear-gradient(140deg,#e0c8f0,#9b6fc8)}
+    .th5{background:linear-gradient(140deg,#f5c6c6,#e07070)}
+    .th6{background:linear-gradient(140deg,#c8e8f5,#5ab0d8)}
+    .tc-body{padding:.9rem}
+    .tc-title{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.35rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .tc-meta{display:flex;justify-content:space-between;font-size:.72rem;color:var(--sub);margin-bottom:.5rem}
+    .tc-cost{font-size:.8rem;font-weight:700;color:var(--blue);margin-bottom:.5rem}
+    .tc-tags{display:flex;gap:.35rem;flex-wrap:wrap}
+    .tc-tag{font-size:.6rem;font-weight:700;background:var(--blue-s);color:var(--blue-d);padding:.12rem .45rem;border-radius:50px}
+    .tc-user{display:flex;align-items:center;gap:.4rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border)}
+    .tc-avatar{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;flex-shrink:0}
+    .av1{background:#4da8da}.av2{background:#ffb26b}.av3{background:#5dba8a}.av4{background:#9b6fc8}.av5{background:#e07070}
+    .tc-uname{font-size:.7rem;color:var(--sub)}
+
+    @keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .rv{opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s ease}
+    .rv.vis{opacity:1;transform:translateY(0)}
+
+    @media(max-width:768px){
+      nav{display:none}.hbg{display:flex}
+      .feed{columns:2 150px;gap:.8rem}
+      .hero h1{font-size:1.9rem}
+    }
+    @media(max-width:480px){.feed{columns:1}}
+  </style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="hd">
+    <a href="index.html" class="logo"><span class="j">Jisu</span><span class="l">Log</span></a>
+    <nav>
+      <a href="index.html" class="on">피드</a>
+      <a href="my-trips.html">내 여행</a>
+      <a href="explore.html">탐색</a>
+      <a href="trip-new.html" class="nav-btn">+ 새 여행</a>
+    </nav>
+    <button class="hbg" onclick="toggleNav()" aria-label="메뉴"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mnav" id="mn">
+  <a href="index.html"    onclick="toggleNav()">피드</a>
+  <a href="my-trips.html" onclick="toggleNav()">내 여행</a>
+  <a href="explore.html"  onclick="toggleNav()">탐색</a>
+  <a href="trip-new.html" onclick="toggleNav()">+ 새 여행</a>
+</div>
+
+<section class="hero">
+  <span class="hero-badge">✈ Travel Archive</span>
+  <h1>여행의 흐름을<br><span>기록하다</span></h1>
+  <p>사진, 장소, 비용을 하나의 흐름으로.<br>나만의 여행 아카이브를 만들어보세요.</p>
+  <div class="hero-btns">
+    <a href="trip-new.html" class="btn btn-blue">+ 새 여행 기록하기</a>
+    <a href="explore.html"  class="btn btn-ghost">탐색하기</a>
+  </div>
+</section>
+
+<div class="search-wrap rv">
+  <div class="search-bar">
+    <input class="search-input" type="text" placeholder="🔍  여행지, 도시, 나라 검색..."/>
+    <button class="search-btn">검색</button>
+  </div>
+  <div class="filter-bar">
+    <span class="ftag on">전체</span>
+    <span class="ftag">#혼자여행</span><span class="ftag">#커플여행</span><span class="ftag">#가족여행</span>
+    <span class="ftag">#가성비여행</span><span class="ftag">#럭셔리여행</span>
+    <span class="ftag">#뷰맛집</span><span class="ftag">#미식여행</span><span class="ftag">#사진명소</span>
+    <span class="ftag">#자연힐링</span><span class="ftag">#도시감성</span><span class="ftag">#카페투어</span>
+  </div>
+</div>
+
+<div class="sort-row rv">
+  <span>총 <b>24</b>개의 여행</span>
+  <div class="sort-btns">
+    <button class="srt on">최신순</button>
+    <button class="srt">인기순</button>
+    <button class="srt">경비 낮은순</button>
+  </div>
+</div>
+
+<div class="feed">
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th1"><span class="tc-flag">🇯🇵 도쿄</span>🗼</div>
+    <div class="tc-body">
+      <div class="tc-title">도쿄 3박 4일 벚꽃 여행 🌸</div>
+      <div class="tc-meta"><span>📅 2025.03.14~17</span><span>⭐ 4.9</span></div>
+      <div class="tc-cost">₩1,240,000</div>
+      <div class="tc-tags"><span class="tc-tag">#혼자여행</span><span class="tc-tag">#사진명소</span></div>
+      <div class="tc-user"><div class="tc-avatar av1">지</div><span class="tc-uname">지수 @jisu</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th2"><span class="tc-flag">🇫🇷 파리</span>🥐</div>
+    <div class="tc-body">
+      <div class="tc-title">파리 5박 6일 감성 유럽 여행</div>
+      <div class="tc-meta"><span>📅 2025.06.01~06</span><span>⭐ 4.7</span></div>
+      <div class="tc-cost">₩3,500,000</div>
+      <div class="tc-tags"><span class="tc-tag">#커플여행</span><span class="tc-tag">#럭셔리</span></div>
+      <div class="tc-user"><div class="tc-avatar av2">민</div><span class="tc-uname">민지 @minji</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th3"><span class="tc-flag">🇹🇭 방콕</span>🌴</div>
+    <div class="tc-body">
+      <div class="tc-title">방콕 4박 5일 가성비 미식 여행 🍜</div>
+      <div class="tc-meta"><span>📅 2025.08.10~14</span><span>⭐ 4.8</span></div>
+      <div class="tc-cost">₩890,000</div>
+      <div class="tc-tags"><span class="tc-tag">#가성비</span><span class="tc-tag">#미식여행</span></div>
+      <div class="tc-user"><div class="tc-avatar av3">수</div><span class="tc-uname">수민 @sumin</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th4"><span class="tc-flag">🇯🇵 교토</span>🏯</div>
+    <div class="tc-body">
+      <div class="tc-title">교토 2박 3일 고즈넉한 힐링</div>
+      <div class="tc-meta"><span>📅 2025.04.20~22</span><span>⭐ 4.9</span></div>
+      <div class="tc-cost">₩980,000</div>
+      <div class="tc-tags"><span class="tc-tag">#혼자여행</span><span class="tc-tag">#역사문화</span></div>
+      <div class="tc-user"><div class="tc-avatar av4">하</div><span class="tc-uname">하은 @haeun</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th5"><span class="tc-flag">🇮🇹 로마</span>🍕</div>
+    <div class="tc-body">
+      <div class="tc-title">로마·피렌체 7박 8일 이탈리아 일주</div>
+      <div class="tc-meta"><span>📅 2025.09.05~12</span><span>⭐ 4.6</span></div>
+      <div class="tc-cost">₩4,200,000</div>
+      <div class="tc-tags"><span class="tc-tag">#친구여행</span><span class="tc-tag">#뷰맛집</span></div>
+      <div class="tc-user"><div class="tc-avatar av5">서</div><span class="tc-uname">서연 @seoyeon</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th6"><span class="tc-flag">🇻🇳 하노이</span>🍜</div>
+    <div class="tc-body">
+      <div class="tc-title">하노이 3박 4일 로컬 감성 여행</div>
+      <div class="tc-meta"><span>📅 2025.11.01~04</span><span>⭐ 4.7</span></div>
+      <div class="tc-cost">₩620,000</div>
+      <div class="tc-tags"><span class="tc-tag">#가성비</span><span class="tc-tag">#카페투어</span></div>
+      <div class="tc-user"><div class="tc-avatar av1">지</div><span class="tc-uname">지수 @jisu</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th2"><span class="tc-flag">🇪🇸 바르셀로나</span>🎨</div>
+    <div class="tc-body">
+      <div class="tc-title">바르셀로나 5박 가우디 아트 투어</div>
+      <div class="tc-meta"><span>📅 2025.07.14~18</span><span>⭐ 4.8</span></div>
+      <div class="tc-cost">₩3,100,000</div>
+      <div class="tc-tags"><span class="tc-tag">#예술감성</span><span class="tc-tag">#사진명소</span></div>
+      <div class="tc-user"><div class="tc-avatar av3">수</div><span class="tc-uname">수민 @sumin</span></div>
+    </div>
+  </a>
+
+  <a href="trip-detail.html" class="trip-card rv">
+    <div class="tc-thumb th3"><span class="tc-flag">🇵🇭 세부</span>🌊</div>
+    <div class="tc-body">
+      <div class="tc-title">세부 4박 5일 바다·스노클링</div>
+      <div class="tc-meta"><span>📅 2025.12.20~24</span><span>⭐ 4.9</span></div>
+      <div class="tc-cost">₩1,050,000</div>
+      <div class="tc-tags"><span class="tc-tag">#커플여행</span><span class="tc-tag">#바다여행</span></div>
+      <div class="tc-user"><div class="tc-avatar av2">민</div><span class="tc-uname">민지 @minji</span></div>
+    </div>
+  </a>
+
+</div>
+
+<script>
+  function toggleNav(){document.getElementById('mn').classList.toggle('open')}
+  window.addEventListener('scroll',function(){document.getElementById('hd').classList.toggle('sh',scrollY>8)})
+  document.querySelectorAll('.ftag').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.ftag').forEach(function(x){x.classList.remove('on')});
+      this.classList.add('on');
+    })
+  })
+  document.querySelectorAll('.srt').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.srt').forEach(function(x){x.classList.remove('on')});
+      this.classList.add('on');
+    })
+  })
+  var io=new IntersectionObserver(function(es){es.forEach(function(e,i){if(e.isIntersecting){setTimeout(function(){e.target.classList.add('vis')},i*60);io.unobserve(e.target)}})},{threshold:.08})
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)})
+</script>
+</body>
+</html>

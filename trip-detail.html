@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>도쿄 3박 4일 벚꽃 여행 — JisuLog</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <!-- ★ Google Maps JS API 연결 자리 (키 발급 후 아래 주석 해제)
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initGMaps">
+  </script> -->
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blue:#4DA8DA;--blue-d:#2d8ab8;--blue-s:#d6eef9;--blue-p:#eef7fd;
+      --orange:#FFB26B;--bg:#F5F9FC;--card:#fff;--text:#1E3A4C;
+      --sub:#7A8FA0;--border:#e2edf5;--r:14px;--sh:0 4px 24px rgba(77,168,218,.1);
+      --font:'Pretendard',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    button{font-family:var(--font)}
+
+    /* ── 헤더 ── */
+    header{position:sticky;top:0;z-index:100;height:58px;background:rgba(245,249,252,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+    header.sh{box-shadow:0 2px 18px rgba(77,168,218,.1)}
+    .hd{max-width:1080px;margin:0 auto;padding:0 5%;height:100%;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-size:1.22rem;font-weight:800;letter-spacing:-.4px}
+    .logo .j{color:var(--blue)}.logo .l{color:var(--orange)}
+    nav{display:flex;align-items:center;gap:1.8rem}
+    nav a{font-size:.87rem;font-weight:500;color:var(--sub);transition:color .2s}
+    nav a:hover{color:var(--blue)}
+    .nav-btn{background:var(--blue);color:#fff!important;padding:.36rem 1rem;border-radius:50px;font-weight:700!important;font-size:.83rem!important;transition:background .2s}
+    .nav-btn:hover{background:var(--blue-d)!important}
+    .hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .hbg span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+    .mnav{display:none;position:fixed;top:58px;left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);padding:1.2rem 5%;flex-direction:column;gap:.9rem;z-index:99}
+    .mnav.open{display:flex}
+    .mnav a{font-size:.95rem;font-weight:500;color:var(--text);padding:.3rem 0;border-bottom:1px solid var(--border)}
+    .mnav a:last-child{border:none;color:var(--blue);font-weight:700}
+
+    /* ── 히어로 커버 ── */
+    .cover{height:320px;background:linear-gradient(160deg,#a8d8ea,#4da8da);display:flex;align-items:center;justify-content:center;font-size:6rem;position:relative;overflow:hidden}
+    .cover-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(30,58,76,.55),transparent)}
+    .cover-info{position:absolute;bottom:2rem;left:5%;color:#fff;z-index:1}
+    .cover-country{font-size:.8rem;font-weight:600;opacity:.85;margin-bottom:.4rem}
+    .cover-title{font-size:1.8rem;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-bottom:.6rem}
+    .cover-meta{display:flex;gap:1.2rem;font-size:.82rem;opacity:.85}
+    .cover-actions{position:absolute;bottom:2rem;right:5%;z-index:1;display:flex;gap:.6rem}
+    .cov-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;padding:.45rem 1rem;border-radius:50px;font-family:var(--font);font-size:.8rem;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s}
+    .cov-btn:hover{background:rgba(255,255,255,.3)}
+
+    /* ── 탭 ── */
+    .tab-wrap{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:58px;z-index:90}
+    .tabs{max-width:1080px;margin:0 auto;padding:0 5%;display:flex;gap:0}
+    .tab{padding:1rem 1.4rem;font-size:.88rem;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:2.5px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap}
+    .tab:hover{color:var(--blue)}
+    .tab.on{color:var(--blue);border-color:var(--blue)}
+
+    /* ── 컨텐츠 ── */
+    .content{max-width:1080px;margin:0 auto;padding:2.5rem 5% 5rem}
+    .tab-panel{display:none}
+    .tab-panel.on{display:block}
+
+    /* ── 일정 탭 ── */
+    .day-block{margin-bottom:2.5rem}
+    .day-label{font-size:.78rem;font-weight:700;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+    .day-label::after{content:'';flex:1;height:1px;background:var(--border)}
+    .place-list{display:flex;flex-direction:column;gap:.8rem}
+    .place-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;display:grid;grid-template-columns:110px 1fr;box-shadow:var(--sh);transition:transform .2s}
+    .place-card:hover{transform:translateX(4px)}
+    .pc-thumb{height:100%;min-height:90px;display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+    .pt1{background:linear-gradient(160deg,#a8d8ea,#4da8da88)}
+    .pt2{background:linear-gradient(160deg,#ffd6a5,#ffb26b88)}
+    .pt3{background:linear-gradient(160deg,#c7e8c5,#5dba8a88)}
+    .pt4{background:linear-gradient(160deg,#e0c8f0,#9b6fc888)}
+    .pc-info{padding:.9rem 1rem}
+    .pc-name{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:.25rem}
+    .pc-addr{font-size:.75rem;color:var(--sub);margin-bottom:.5rem;display:flex;align-items:center;gap:.3rem}
+    .pc-memo{font-size:.8rem;color:var(--sub);line-height:1.65;margin-bottom:.5rem;font-weight:300}
+    .pc-row{display:flex;align-items:center;justify-content:space-between}
+    .pc-cost{font-size:.85rem;font-weight:700;color:var(--orange)}
+    .pc-cat{font-size:.65rem;font-weight:700;background:var(--blue-s);color:var(--blue-d);padding:.12rem .45rem;border-radius:50px}
+
+    /* ── 지도 탭 (Google Maps API 연결 예정) ── */
+    .map-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;gap:1rem;flex-wrap:wrap}
+    .map-head-title{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:.5rem}
+    .map-head-sub{font-size:.76rem;color:var(--sub)}
+    .map-legend{display:flex;align-items:center;gap:.9rem;font-size:.74rem;color:var(--sub);flex-wrap:wrap}
+    .lg-item{display:flex;align-items:center;gap:.35rem}
+    .lg-pin{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--blue);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+    .lg-line{width:22px;height:3px;background:var(--blue);border-radius:3px}
+
+    /* 구글맵 placeholder */
+    #map{height:460px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);box-shadow:var(--sh);position:relative;background:repeating-linear-gradient(0deg,#e6eef6,#e6eef6 1px,#f1f6fb 1px,#f1f6fb 48px),repeating-linear-gradient(90deg,#e6eef6,#e6eef6 1px,#f1f6fb 1px,#f1f6fb 48px);background-color:#f1f6fb}
+    #map::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 40% 45%,rgba(77,168,218,.12),transparent 60%),radial-gradient(circle at 65% 60%,rgba(255,178,107,.09),transparent 55%)}
+    .g-logo{position:absolute;top:14px;left:14px;font-size:.85rem;font-weight:800;letter-spacing:.02em;color:#5f6368;background:#fff;padding:.35rem .75rem;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);z-index:3}
+    .g-logo b{color:#4285F4}.g-logo i{color:#EA4335;font-style:normal}.g-logo em{color:#FBBC04;font-style:normal}.g-logo u{color:#34A853;text-decoration:none}
+    .g-ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:.3rem;z-index:3}
+    .g-ctrl button{width:34px;height:34px;background:#fff;border:none;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:1.1rem;color:#5f6368;cursor:pointer;font-weight:700}
+    .g-note{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:.55rem 1rem;border-radius:8px;font-size:.78rem;color:var(--sub);font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:3;display:flex;align-items:center;gap:.45rem;text-align:center}
+    .g-note b{color:var(--blue-d);font-weight:800}
+
+    /* 지도 위 핀 시뮬레이션 */
+    .map-pins{position:absolute;inset:0;z-index:2}
+    .fake-pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;background:var(--blue);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.28);transform:translate(-50%,-100%) rotate(-45deg);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.72rem;cursor:pointer;transition:transform .15s}
+    .fake-pin:hover{transform:translate(-50%,-100%) rotate(-45deg) scale(1.12);z-index:4}
+    .fake-pin.start{background:var(--orange)}
+    .fake-pin.end{background:#5dba8a}
+    .fake-pin span{transform:rotate(45deg);display:inline-block}
+    .route-line{position:absolute;height:2.5px;background:var(--blue);opacity:.7;transform-origin:0 50%;pointer-events:none;border-radius:3px}
+    .route-line.dashed{background:repeating-linear-gradient(90deg,var(--orange) 0,var(--orange) 6px,transparent 6px,transparent 12px);opacity:.85}
+    .route-line.dashed-end{background:repeating-linear-gradient(90deg,#5dba8a 0,#5dba8a 6px,transparent 6px,transparent 12px);opacity:.85}
+
+    .map-spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.7rem;margin-top:1.4rem}
+    .spot-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.55rem .85rem;display:flex;align-items:center;gap:.65rem;font-size:.8rem;font-weight:600;color:var(--text);box-shadow:var(--sh);cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+    .spot-chip:hover{transform:translateX(3px);border-color:var(--blue);background:var(--blue-p)}
+    .spot-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .spot-name{flex:1;font-size:.82rem}
+    .spot-day{font-size:.64rem;color:var(--sub);font-weight:600}
+    .spot-link{font-size:.62rem;color:var(--blue);font-weight:700;opacity:0;transition:opacity .15s}
+    .spot-chip:hover .spot-link{opacity:1}
+
+    /* ── 사진 탭 ── */
+    .photo-section{margin-bottom:2.5rem}
+    .photo-section-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+    .photo-section-title::before{content:'📍';font-size:.9rem}
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+    .photo-cell{aspect-ratio:1;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;transition:transform .2s,opacity .2s}
+    .photo-cell:hover{transform:scale(1.03);opacity:.92}
+    .ph1{background:linear-gradient(140deg,#a8d8ea,#4da8da)}
+    .ph2{background:linear-gradient(140deg,#ffd6a5,#ffb26b)}
+    .ph3{background:linear-gradient(140deg,#c7e8c5,#5dba8a)}
+    .ph4{background:linear-gradient(140deg,#e0c8f0,#9b6fc8)}
+    .ph5{background:linear-gradient(140deg,#f5c6c6,#e07070)}
+    .ph6{background:linear-gradient(140deg,#c8e8f5,#5ab0d8)}
+    .ph7{background:linear-gradient(140deg,#ffe5c8,#e8a060)}
+    .ph8{background:linear-gradient(140deg,#d4f0e4,#50a878)}
+
+    /* ── 금액 탭 ── */
+    .cost-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+    .cost-box{background:var(--card);border-radius:var(--r);padding:1.4rem;border:1px solid var(--border);box-shadow:var(--sh);text-align:center}
+    .cost-box-label{font-size:.75rem;color:var(--sub);font-weight:600;margin-bottom:.4rem}
+    .cost-box-val{font-size:1.3rem;font-weight:800;color:var(--text)}
+    .cost-box-val.total{color:var(--blue)}
+    .cost-table-wrap{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:var(--sh)}
+    .cost-table{width:100%;border-collapse:collapse;font-size:.86rem}
+    .cost-table thead tr{background:var(--bg)}
+    .cost-table thead th{padding:.85rem 1.2rem;text-align:left;font-weight:700;color:var(--sub);font-size:.78rem;letter-spacing:.05em}
+    .cost-table tbody tr{border-top:1px solid var(--border);transition:background .15s}
+    .cost-table tbody tr:hover{background:var(--blue-p)}
+    .cost-table td{padding:.85rem 1.2rem;color:var(--text)}
+    .cost-table td:last-child{font-weight:700;text-align:right}
+    .cat-badge{font-size:.65rem;font-weight:700;padding:.12rem .45rem;border-radius:50px}
+    .cat-food{background:#fff3e6;color:#c97b2a}
+    .cat-trans{background:#e6f4ff;color:#2a7bc9}
+    .cat-acc{background:#f0ffe6;color:#2a9c2a}
+    .cat-etc{background:#f5f5f5;color:#7a7a7a}
+    .cost-total-row td{font-weight:800;font-size:.95rem;color:var(--blue);border-top:2px solid var(--border)!important}
+    .cat-bars{margin-top:2rem}
+    .cat-bar-title{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:1rem}
+    .bar-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem}
+    .bar-name{font-size:.78rem;font-weight:600;color:var(--sub);width:60px;flex-shrink:0}
+    .bar-track{flex:1;height:8px;background:var(--border);border-radius:50px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:50px;transition:width .8s ease}
+    .bf-food{background:var(--orange)}
+    .bf-trans{background:var(--blue)}
+    .bf-acc{background:#5dba8a}
+    .bf-etc{background:#9b6fc8}
+    .bar-amt{font-size:.75rem;font-weight:700;color:var(--text);width:80px;text-align:right;flex-shrink:0}
+
+    /* 후기 */
+    .review-box{background:var(--card);border-radius:var(--r);padding:1.8rem;border:1px solid var(--border);box-shadow:var(--sh);margin-top:2rem}
+    .review-stars{font-size:1.4rem;margin-bottom:.6rem}
+    .review-text{font-size:.9rem;color:var(--sub);line-height:1.8;font-weight:300}
+
+    /* ── 반응형 ── */
+    @media(max-width:768px){
+      nav{display:none}.hbg{display:flex}
+      .cover{height:240px;font-size:4rem}
+      .cover-title{font-size:1.3rem}
+      .place-card{grid-template-columns:80px 1fr}
+      .photo-grid{grid-template-columns:repeat(3,1fr)}
+      .cost-summary{grid-template-columns:repeat(2,1fr)}
+      .tab{padding:.8rem .9rem;font-size:.8rem}
+      #map{height:360px}
+    }
+  </style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="hd">
+    <a href="index.html" class="logo"><span class="j">Jisu</span><span class="l">Log</span></a>
+    <nav>
+      <a href="index.html">피드</a>
+      <a href="my-trips.html">내 여행</a>
+      <a href="explore.html">탐색</a>
+      <a href="trip-new.html" class="nav-btn">+ 새 여행</a>
+    </nav>
+    <button class="hbg" onclick="toggleNav()" aria-label="메뉴"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mn">
+  <a href="index.html" onclick="toggleNav()">피드</a>
+  <a href="my-trips.html" onclick="toggleNav()">내 여행</a>
+  <a href="explore.html" onclick="toggleNav()">탐색</a>
+  <a href="trip-new.html" onclick="toggleNav()">+ 새 여행</a>
+</div>
+
+<!-- 커버 -->
+<div class="cover">
+  🗼
+  <div class="cover-overlay"></div>
+  <div class="cover-info">
+    <div class="cover-country">🇯🇵 일본 · 도쿄</div>
+    <div class="cover-title">도쿄 3박 4일 벚꽃 여행 🌸</div>
+    <div class="cover-meta">
+      <span>📅 2025.03.14 ~ 03.17</span>
+      <span>💰 총 ₩1,240,000</span>
+      <span>⭐ 4.9</span>
+    </div>
+  </div>
+  <div class="cover-actions">
+    <button class="cov-btn">✏️ 편집</button>
+    <button class="cov-btn">🔗 공유</button>
+  </div>
+</div>
+
+<!-- 탭 -->
+<div class="tab-wrap">
+  <div class="tabs">
+    <div class="tab on" onclick="switchTab('schedule',this)">📅 일정</div>
+    <div class="tab"    onclick="switchTab('map',this)">🗺️ 지도</div>
+    <div class="tab"    onclick="switchTab('photos',this)">📸 사진</div>
+    <div class="tab"    onclick="switchTab('cost',this)">💰 금액</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- 일정 탭 -->
+  <div id="tab-schedule" class="tab-panel on">
+
+    <div class="day-block">
+      <div class="day-label">Day 1 · 03월 14일 (금)</div>
+      <div class="place-list">
+        <div class="place-card">
+          <div class="pc-thumb pt1">✈️</div>
+          <div class="pc-info">
+            <div class="pc-name">인천공항 → 나리타공항</div>
+            <div class="pc-addr">📍 나리타 국제공항</div>
+            <div class="pc-memo">오전 9시 출발. 약 2시간 30분 소요. 입국 수속 후 리무진 버스로 신주쿠 이동.</div>
+            <div class="pc-row"><span class="pc-cost">₩380,000</span><span class="pc-cat">교통</span></div>
+          </div>
+        </div>
+        <div class="place-card">
+          <div class="pc-thumb pt2">🏨</div>
+          <div class="pc-info">
+            <div class="pc-name">신주쿠 호텔 체크인</div>
+            <div class="pc-addr">📍 신주쿠, 도쿄</div>
+            <div class="pc-memo">3박 예약. 신주쿠역 도보 5분 거리. 방 넓고 위치 최고.</div>
+            <div class="pc-row"><span class="pc-cost">₩420,000</span><span class="pc-cat">숙박</span></div>
+          </div>
+        </div>
+        <div class="place-card">
+          <div class="pc-thumb pt3">🍜</div>
+          <div class="pc-info">
+            <div class="pc-name">이치란 라멘 신주쿠점</div>
+            <div class="pc-addr">📍 신주쿠, 도쿄</div>
+            <div class="pc-memo">첫날 저녁. 혼자 먹는 라멘 특유의 칸막이 좌석이 인상적. 국물이 진하고 맛있음.</div>
+            <div class="pc-row"><span class="pc-cost">₩15,000</span><span class="pc-cat">식비</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-label">Day 2 · 03월 15일 (토)</div>
+      <div class="place-list">
+        <div class="place-card">
+          <div class="pc-thumb pt4">🌸</div>
+          <div class="pc-info">
+            <div class="pc-name">우에노 공원 벚꽃</div>
+            <div class="pc-addr">📍 우에노, 도쿄</div>
+            <div class="pc-memo">벚꽃이 80% 개화. 돗자리 깔고 편의점 도시락이랑 먹음. 사람 많지만 분위기 최고.</div>
+            <div class="pc-row"><span class="pc-cost">₩8,000</span><span class="pc-cat">식비</span></div>
+          </div>
+        </div>
+        <div class="place-card">
+          <div class="pc-thumb pt1">⛩️</div>
+          <div class="pc-info">
+            <div class="pc-name">아사쿠사 센소지</div>
+            <div class="pc-addr">📍 아사쿠사, 도쿄</div>
+            <div class="pc-memo">오미쿠지 뽑아봄. 나카미세 거리에서 닌교야끼 먹고 쇼핑.</div>
+            <div class="pc-row"><span class="pc-cost">₩22,000</span><span class="pc-cat">쇼핑</span></div>
+          </div>
+        </div>
+        <div class="place-card">
+          <div class="pc-thumb pt2">🗼</div>
+          <div class="pc-info">
+            <div class="pc-name">도쿄 스카이트리</div>
+            <div class="pc-addr">📍 오시아게, 도쿄</div>
+            <div class="pc-memo">전망대 올라감. 날씨 맑아서 후지산까지 보임. 야경도 기대됨.</div>
+            <div class="pc-row"><span class="pc-cost">₩28,000</span><span class="pc-cat">기타</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-label">Day 3 · 03월 16일 (일)</div>
+      <div class="place-list">
+        <div class="place-card">
+          <div class="pc-thumb pt3">🎌</div>
+          <div class="pc-info">
+            <div class="pc-name">하라주쿠 다케시타 거리</div>
+            <div class="pc-addr">📍 하라주쿠, 도쿄</div>
+            <div class="pc-memo">크레페 먹으면서 구경. 독특한 패션 숍들 많음. 메이지 신궁도 바로 옆.</div>
+            <div class="pc-row"><span class="pc-cost">₩12,000</span><span class="pc-cat">식비</span></div>
+          </div>
+        </div>
+        <div class="place-card">
+          <div class="pc-thumb pt4">🛍️</div>
+          <div class="pc-info">
+            <div class="pc-name">시부야 스크램블 교차로</div>
+            <div class="pc-addr">📍 시부야, 도쿄</div>
+            <div class="pc-memo">교차로 사진은 스타벅스 2층에서 찍음. 돈키호테에서 쇼핑.</div>
+            <div class="pc-row"><span class="pc-cost">₩85,000</span><span class="pc-cat">쇼핑</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-block">
+      <div class="day-label">Day 4 · 03월 17일 (월) — 귀국</div>
+      <div class="place-list">
+        <div class="place-card">
+          <div class="pc-thumb pt1">✈️</div>
+          <div class="pc-info">
+            <div class="pc-name">나리타공항 → 인천공항</div>
+            <div class="pc-addr">📍 나리타 국제공항</div>
+            <div class="pc-memo">오전 10시 출발. 면세점에서 마지막 쇼핑. 귀국.</div>
+            <div class="pc-row"><span class="pc-cost">₩270,000</span><span class="pc-cat">교통</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 지도 탭 (Google Maps API 연결 예정) -->
+  <div id="tab-map" class="tab-panel">
+    <div class="map-head">
+      <div>
+        <div class="map-head-title">🗺️ 여행 동선</div>
+        <div class="map-head-sub">Google Maps API 키 연결 시 실제 지도로 자동 교체됩니다</div>
+      </div>
+      <div class="map-legend">
+        <div class="lg-item"><span class="lg-pin" style="background:#FFB26B"></span>출발</div>
+        <div class="lg-item"><span class="lg-pin"></span>방문지</div>
+        <div class="lg-item"><span class="lg-pin" style="background:#5dba8a"></span>귀국</div>
+        <div class="lg-item"><span class="lg-line"></span>이동 경로</div>
+      </div>
+    </div>
+
+    <div id="map">
+      <div class="g-logo"><b>G</b><i>o</i><em>o</em><u>g</u><b>l</b><i>e</i></div>
+      <div class="g-ctrl"><button title="확대">＋</button><button title="축소">−</button></div>
+      <div class="map-pins" id="mapPins"></div>
+      <div class="g-note">📡 <b>Google Maps API</b> 연결 대기 중 · 장소 칩 클릭 → 구글맵 새 탭 열림</div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+      <div style="font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.9rem">📍 방문 장소 목록 (클릭하면 Google Maps에서 보기)</div>
+      <div class="map-spots" id="spots"></div>
+    </div>
+  </div>
+
+  <!-- 사진 탭 -->
+  <div id="tab-photos" class="tab-panel">
+    <div class="photo-section">
+      <div class="photo-section-title">우에노 공원 벚꽃</div>
+      <div class="photo-grid">
+        <div class="photo-cell ph1">🌸</div>
+        <div class="photo-cell ph2">🌸</div>
+        <div class="photo-cell ph3">🌸</div>
+        <div class="photo-cell ph6">🌸</div>
+      </div>
+    </div>
+    <div class="photo-section">
+      <div class="photo-section-title">아사쿠사 센소지</div>
+      <div class="photo-grid">
+        <div class="photo-cell ph4">⛩️</div>
+        <div class="photo-cell ph5">⛩️</div>
+        <div class="photo-cell ph7">⛩️</div>
+      </div>
+    </div>
+    <div class="photo-section">
+      <div class="photo-section-title">도쿄 스카이트리</div>
+      <div class="photo-grid">
+        <div class="photo-cell ph1">🗼</div>
+        <div class="photo-cell ph6">🗼</div>
+        <div class="photo-cell ph3">🗼</div>
+        <div class="photo-cell ph8">🗼</div>
+        <div class="photo-cell ph2">🗼</div>
+      </div>
+    </div>
+    <div class="photo-section">
+      <div class="photo-section-title">시부야 & 하라주쿠</div>
+      <div class="photo-grid">
+        <div class="photo-cell ph5">🎌</div>
+        <div class="photo-cell ph7">🎌</div>
+        <div class="photo-cell ph4">🎌</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 금액 탭 -->
+  <div id="tab-cost" class="tab-panel">
+    <div class="cost-summary">
+      <div class="cost-box"><div class="cost-box-label">총 경비</div><div class="cost-box-val total">₩1,240,000</div></div>
+      <div class="cost-box"><div class="cost-box-label">교통</div><div class="cost-box-val">₩650,000</div></div>
+      <div class="cost-box"><div class="cost-box-label">숙박</div><div class="cost-box-val">₩420,000</div></div>
+      <div class="cost-box"><div class="cost-box-label">식비</div><div class="cost-box-val">₩55,000</div></div>
+      <div class="cost-box"><div class="cost-box-label">쇼핑·기타</div><div class="cost-box-val">₩115,000</div></div>
+    </div>
+
+    <div class="cost-table-wrap">
+      <table class="cost-table">
+        <thead><tr><th>날짜</th><th>장소</th><th>카테고리</th><th>금액</th></tr></thead>
+        <tbody>
+          <tr><td>03/14</td><td>인천→나리타 항공권</td><td><span class="cat-badge cat-trans">교통</span></td><td>₩380,000</td></tr>
+          <tr><td>03/14</td><td>신주쿠 호텔 (3박)</td><td><span class="cat-badge cat-acc">숙박</span></td><td>₩420,000</td></tr>
+          <tr><td>03/14</td><td>이치란 라멘</td><td><span class="cat-badge cat-food">식비</span></td><td>₩15,000</td></tr>
+          <tr><td>03/15</td><td>우에노 편의점 도시락</td><td><span class="cat-badge cat-food">식비</span></td><td>₩8,000</td></tr>
+          <tr><td>03/15</td><td>아사쿠사 나카미세 쇼핑</td><td><span class="cat-badge cat-etc">기타</span></td><td>₩22,000</td></tr>
+          <tr><td>03/15</td><td>스카이트리 전망대</td><td><span class="cat-badge cat-etc">기타</span></td><td>₩28,000</td></tr>
+          <tr><td>03/16</td><td>하라주쿠 크레페</td><td><span class="cat-badge cat-food">식비</span></td><td>₩12,000</td></tr>
+          <tr><td>03/16</td><td>돈키호테 쇼핑</td><td><span class="cat-badge cat-etc">기타</span></td><td>₩85,000</td></tr>
+          <tr><td>03/17</td><td>나리타→인천 항공권</td><td><span class="cat-badge cat-trans">교통</span></td><td>₩270,000</td></tr>
+        </tbody>
+        <tfoot><tr class="cost-total-row"><td colspan="3">합계</td><td>₩1,240,000</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="cat-bars">
+      <div class="cat-bar-title">카테고리별 비율</div>
+      <div class="bar-row"><span class="bar-name">교통</span><div class="bar-track"><div class="bar-fill bf-trans" style="width:52%"></div></div><span class="bar-amt">₩650,000</span></div>
+      <div class="bar-row"><span class="bar-name">숙박</span><div class="bar-track"><div class="bar-fill bf-acc" style="width:34%"></div></div><span class="bar-amt">₩420,000</span></div>
+      <div class="bar-row"><span class="bar-name">쇼핑</span><div class="bar-track"><div class="bar-fill bf-etc" style="width:9%"></div></div><span class="bar-amt">₩107,000</span></div>
+      <div class="bar-row"><span class="bar-name">식비</span><div class="bar-track"><div class="bar-fill bf-food" style="width:5%"></div></div><span class="bar-amt">₩63,000</span></div>
+    </div>
+
+    <div class="review-box">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div style="font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.5rem">총평</div>
+      <div class="review-text">벚꽃 시즌 도쿄는 역시 기대를 저버리지 않음. 항공권을 일찍 끊어서 가성비도 좋았다. 다음엔 교토도 같이 묶어서 가보고 싶음. 혼자 여행도 충분히 즐길 수 있는 도시.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* 네비 */
+function toggleNav(){document.getElementById('mn').classList.toggle('open')}
+window.addEventListener('scroll',function(){document.getElementById('hd').classList.toggle('sh',scrollY>8)})
+
+/* 장소 데이터 (위도,경도) — API 연결 시 google.maps.LatLng로 그대로 사용 가능 */
+const PLACES=[
+  {n:'나리타공항 (도착)',day:'Day 1',lat:35.7720,lng:140.3929,cat:'교통',cost:'₩380,000',kind:'start',emoji:'✈️'},
+  {n:'신주쿠 호텔',day:'Day 1',lat:35.6938,lng:139.7036,cat:'숙박',cost:'₩420,000',emoji:'🏨'},
+  {n:'이치란 라멘 신주쿠점',day:'Day 1',lat:35.6929,lng:139.7049,cat:'식비',cost:'₩15,000',emoji:'🍜'},
+  {n:'우에노 공원',day:'Day 2',lat:35.7156,lng:139.7714,cat:'식비',cost:'₩8,000',emoji:'🌸'},
+  {n:'아사쿠사 센소지',day:'Day 2',lat:35.7148,lng:139.7967,cat:'쇼핑',cost:'₩22,000',emoji:'⛩️'},
+  {n:'도쿄 스카이트리',day:'Day 2',lat:35.7101,lng:139.8107,cat:'기타',cost:'₩28,000',emoji:'🗼'},
+  {n:'하라주쿠 다케시타 거리',day:'Day 3',lat:35.6702,lng:139.7029,cat:'식비',cost:'₩12,000',emoji:'🎌'},
+  {n:'시부야 스크램블',day:'Day 3',lat:35.6595,lng:139.7006,cat:'쇼핑',cost:'₩85,000',emoji:'🛍️'},
+  {n:'나리타공항 (귀국)',day:'Day 4',lat:35.7720,lng:140.3929,cat:'교통',cost:'₩270,000',kind:'end',emoji:'✈️'},
+];
+
+let placeholderRendered=false;
+
+/* 탭 전환 */
+function switchTab(id,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  el.classList.add('on');
+  /* 지도 탭 첫 진입 시 placeholder 렌더링 (API 붙으면 initGMaps가 이를 대체) */
+  if(id==='map'&&!placeholderRendered){
+    renderMapPlaceholder();
+    placeholderRendered=true;
+  }
+}
+
+/* 구글맵 API가 붙기 전까지 쓰는 placeholder — 지도 박스 위에 상대 좌표로 핀 표시 */
+function renderMapPlaceholder(){
+  const pins=document.getElementById('mapPins');
+  pins.innerHTML='';
+
+  /* 전체 bounds 계산 */
+  const lats=PLACES.map(p=>p.lat),lngs=PLACES.map(p=>p.lng);
+  const minLat=Math.min(...lats),maxLat=Math.max(...lats);
+  const minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
+  const pad=0.08;
+  const project=(lat,lng)=>({
+    x:((lng-minLng)/(maxLng-minLng+.0001))*(100-pad*200)+pad*100,
+    y:100-(((lat-minLat)/(maxLat-minLat+.0001))*(100-pad*200)+pad*100)
+  });
+
+  /* 동선 라인 (핀 사이 연결) */
+  const mapBox=document.getElementById('map').getBoundingClientRect();
+  for(let i=0;i<PLACES.length-1;i++){
+    const a=project(PLACES[i].lat,PLACES[i].lng);
+    const b=project(PLACES[i+1].lat,PLACES[i+1].lng);
+    const dx=(b.x-a.x)*mapBox.width/100;
+    const dy=(b.y-a.y)*mapBox.height/100;
+    const len=Math.sqrt(dx*dx+dy*dy);
+    const ang=Math.atan2(dy,dx)*180/Math.PI;
+    const line=document.createElement('div');
+    /* 시작→방문 / 마지막 방문→귀국 구간은 다른 스타일 */
+    const cls=(i===0)?'route-line dashed':(i===PLACES.length-2?'route-line dashed-end':'route-line');
+    line.className=cls;
+    line.style.left=a.x+'%';
+    line.style.top=a.y+'%';
+    line.style.width=len+'px';
+    line.style.transform=`rotate(${ang}deg)`;
+    pins.appendChild(line);
+  }
+
+  /* 핀 */
+  PLACES.forEach((p,i)=>{
+    const pos=project(p.lat,p.lng);
+    const pin=document.createElement('div');
+    const cls=p.kind==='start'?'fake-pin start':(p.kind==='end'?'fake-pin end':'fake-pin');
+    pin.className=cls;
+    pin.style.left=pos.x+'%';
+    pin.style.top=pos.y+'%';
+    pin.innerHTML=`<span>${i+1}</span>`;
+    pin.title=`${p.emoji} ${p.n} (${p.day})`;
+    pin.addEventListener('click',()=>openGoogleMaps(p));
+    pins.appendChild(pin);
+  });
+}
+
+/* 좌표로 구글맵 검색 새 탭 열기 (API 키 없이 가능) */
+function openGoogleMaps(p){
+  const url=`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+  window.open(url,'_blank','noopener');
+}
+
+/* spot 칩 목록 렌더링 */
+(function renderSpots(){
+  const wrap=document.getElementById('spots');
+  PLACES.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='spot-chip';
+    d.innerHTML=`<div class="spot-num">${i+1}</div><div class="spot-name">${p.emoji} ${p.n}</div><div class="spot-day">${p.day}</div><div class="spot-link">↗</div>`;
+    d.addEventListener('click',()=>openGoogleMaps(p));
+    wrap.appendChild(d);
+  });
+})();
+
+/* =========================================================
+   ★ Google Maps API 실연결 시 사용할 콜백 (헤더에서 callback=initGMaps 로 호출) ★
+
+   function initGMaps(){
+     const map=new google.maps.Map(document.getElementById('map'),{
+       center:{lat:35.68,lng:139.76}, zoom:11, disableDefaultUI:false
+     });
+     const bounds=new google.maps.LatLngBounds();
+     PLACES.forEach((p,i)=>{
+       const m=new google.maps.Marker({
+         position:{lat:p.lat,lng:p.lng}, map, label:String(i+1),
+         title:p.n
+       });
+       bounds.extend(m.getPosition());
+       const iw=new google.maps.InfoWindow({content:`<b>${p.emoji} ${p.n}</b><br>${p.day} · ${p.cost}`});
+       m.addListener('click',()=>iw.open({anchor:m,map}));
+     });
+     new google.maps.Polyline({
+       path:PLACES.map(p=>({lat:p.lat,lng:p.lng})),
+       geodesic:true, strokeColor:'#4DA8DA', strokeWeight:3, map
+     });
+     map.fitBounds(bounds);
+     // placeholder 숨기기
+     document.getElementById('mapPins').style.display='none';
+     document.querySelector('.g-note').style.display='none';
+   }
+   window.initGMaps=initGMaps;
+   ========================================================= */
+</script>
+</body>
+</html>

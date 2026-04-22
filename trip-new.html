@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>새 여행 기록 — JisuLog</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blue:#4DA8DA;--blue-d:#2d8ab8;--blue-s:#d6eef9;--blue-p:#eef7fd;
+      --orange:#FFB26B;--bg:#F5F9FC;--card:#fff;--text:#1E3A4C;
+      --sub:#7A8FA0;--border:#e2edf5;--r:14px;
+      --sh:0 4px 24px rgba(77,168,218,.1);
+      --font:'Pretendard',sans-serif;
+      --danger:#e06b6b;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    button{font-family:var(--font)}
+
+    header{position:sticky;top:0;z-index:100;height:58px;background:rgba(245,249,252,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+    header.sh{box-shadow:0 2px 18px rgba(77,168,218,.1)}
+    .hd{max-width:1080px;margin:0 auto;padding:0 5%;height:100%;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-size:1.22rem;font-weight:800;letter-spacing:-.4px}
+    .logo .j{color:var(--blue)}.logo .l{color:var(--orange)}
+    nav{display:flex;align-items:center;gap:1.8rem}
+    nav a{font-size:.87rem;font-weight:500;color:var(--sub);transition:color .2s}
+    nav a:hover,nav a.on{color:var(--blue);font-weight:600}
+    .nav-btn{background:var(--blue);color:#fff!important;padding:.36rem 1rem;border-radius:50px;font-weight:700!important;font-size:.83rem!important}
+    .hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+    .hbg span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+    .mnav{display:none;position:fixed;top:58px;left:0;right:0;background:var(--card);border-bottom:1px solid var(--border);padding:1.2rem 5%;flex-direction:column;gap:.9rem;z-index:99}
+    .mnav.open{display:flex}
+    .mnav a{font-size:.95rem;font-weight:500;color:var(--text);padding:.3rem 0;border-bottom:1px solid var(--border)}
+    .mnav a:last-child{border:none;color:var(--blue);font-weight:700}
+
+    .wrap{max-width:880px;margin:0 auto;padding:3rem 5% 5rem}
+    .page-title{font-size:1.8rem;font-weight:800;letter-spacing:-.4px;margin-bottom:.35rem}
+    .page-sub{font-size:.9rem;color:var(--sub);margin-bottom:2.2rem}
+
+    .sec{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.6rem 1.8rem;box-shadow:var(--sh);margin-bottom:1.2rem}
+    .sec-title{font-size:1rem;font-weight:800;margin-bottom:.25rem;display:flex;align-items:center;gap:.5rem}
+    .sec-sub{font-size:.78rem;color:var(--sub);margin-bottom:1.2rem}
+    .sec-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+
+    .field{margin-bottom:1rem}
+    .field:last-child{margin-bottom:0}
+    .lbl{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:.4rem;display:block}
+    .lbl .opt{font-weight:500;color:var(--sub);margin-left:.3rem;font-size:.72rem}
+    .inp,.sel,.txa{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .85rem;font-family:var(--font);font-size:.88rem;color:var(--text);background:var(--card);outline:none;transition:border-color .2s,box-shadow .2s}
+    .inp:focus,.sel:focus,.txa:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,168,218,.12)}
+    .txa{resize:vertical;min-height:72px;line-height:1.6}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    .row3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:.8rem}
+    .row4{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:.6rem}
+
+    /* 커버 업로드 */
+    .cover-up{aspect-ratio:3/1;border:1.5px dashed var(--blue-s);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,var(--blue-p),#fff);color:var(--sub);cursor:pointer;transition:border-color .2s,background .2s;position:relative;overflow:hidden}
+    .cover-up:hover{border-color:var(--blue);background:linear-gradient(135deg,var(--blue-s),var(--blue-p))}
+    .cover-up .ic{font-size:1.6rem}
+    .cover-up .tx{font-size:.82rem;font-weight:600}
+    .cover-up .hint{font-size:.7rem;color:var(--sub);opacity:.8}
+    .cover-up.has{border-style:solid}
+    .cover-up .cv-img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+    .cover-up .cv-act{position:absolute;bottom:.7rem;right:.7rem;display:flex;gap:.4rem;z-index:2}
+    .cover-up .cv-act button{background:rgba(30,58,76,.85);color:#fff;border:none;padding:.35rem .75rem;border-radius:50px;font-size:.72rem;font-weight:600;cursor:pointer;font-family:var(--font)}
+    .cover-up .cv-act button:hover{background:rgba(30,58,76,1)}
+
+    /* 태그 */
+    .tag-box{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem;border:1.5px solid var(--border);border-radius:10px;min-height:46px;background:var(--card)}
+    .tag-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,168,218,.12)}
+    .chip{font-size:.72rem;font-weight:700;background:var(--blue-p);color:var(--blue-d);padding:.28rem .7rem;border-radius:50px;display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--blue-s)}
+    .chip button{background:none;border:none;color:var(--blue-d);cursor:pointer;font-size:.9rem;line-height:1;padding:0}
+    .chip-input{flex:1;min-width:120px;border:none;outline:none;font-family:var(--font);font-size:.82rem;color:var(--text);background:transparent;padding:.2rem}
+    .tag-sugg{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+    .sugg-chip{font-size:.7rem;font-weight:600;background:transparent;border:1.5px solid var(--border);color:var(--sub);padding:.25rem .7rem;border-radius:50px;cursor:pointer;transition:all .15s}
+    .sugg-chip:hover{background:var(--blue-p);color:var(--blue-d);border-color:var(--blue-s)}
+    .sugg-chip.picked{opacity:.3;pointer-events:none}
+
+    /* 일정 빌더 */
+    .day{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;margin-bottom:1rem}
+    .day-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:.6rem}
+    .day-title{font-size:.9rem;font-weight:800;color:var(--blue-d);letter-spacing:.04em;display:flex;align-items:center;gap:.55rem}
+    .day-title .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block}
+    .day-del{background:none;border:none;color:var(--danger);font-size:.78rem;font-weight:600;cursor:pointer;padding:.2rem .5rem;border-radius:6px;transition:background .15s}
+    .day-del:hover{background:#ffecec}
+
+    .place{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem;position:relative}
+    .place-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+    .place-idx{font-size:.7rem;font-weight:800;color:var(--blue);letter-spacing:.04em}
+    .place-del{background:none;border:none;color:var(--sub);cursor:pointer;font-size:1rem;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+    .place-del:hover{background:#ffecec;color:var(--danger)}
+    .add-place{width:100%;background:transparent;border:1.5px dashed var(--border);border-radius:10px;padding:.7rem;font-size:.82rem;font-weight:600;color:var(--sub);cursor:pointer;transition:all .2s}
+    .add-place:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-p)}
+    .add-day{width:100%;background:var(--blue-p);border:1.5px dashed var(--blue-s);border-radius:var(--r);padding:1rem;font-size:.9rem;font-weight:700;color:var(--blue-d);cursor:pointer;transition:all .2s}
+    .add-day:hover{background:var(--blue-s);border-color:var(--blue)}
+
+    /* 장소 검색 (pick from map) */
+    .place-pick{display:flex;gap:.5rem;align-items:center}
+    .place-pick .inp{flex:1}
+    .pick-btn{background:var(--blue-p);color:var(--blue-d);border:1.5px solid var(--blue-s);padding:.6rem 1rem;border-radius:10px;font-family:var(--font);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+    .pick-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .pc-meta{font-size:.7rem;color:var(--sub);margin-top:.3rem;display:none}
+    .pc-meta.on{display:block}
+
+    /* 금액 + 통화 */
+    .cost-wrap{display:grid;grid-template-columns:.8fr 1.4fr 1.2fr;gap:.5rem;align-items:stretch}
+    .cost-wrap .sel{padding:.65rem .5rem;font-size:.82rem}
+    .krw-view{font-size:.78rem;color:var(--blue);background:var(--blue-p);border:1.5px solid var(--blue-s);border-radius:10px;padding:.65rem .75rem;display:flex;align-items:center;gap:.3rem;font-weight:700;white-space:nowrap;justify-content:center}
+    .krw-view.empty{color:var(--sub);background:var(--card);border-color:var(--border);font-weight:500}
+
+    /* 장소별 사진 */
+    .place-photos{margin-top:.7rem}
+    .pp-head{font-size:.72rem;color:var(--sub);font-weight:700;margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
+    .pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.4rem}
+    .pp-add{aspect-ratio:1;border:1.5px dashed var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);cursor:pointer;font-size:1rem;transition:all .15s}
+    .pp-add:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-p)}
+    .pp-item{aspect-ratio:1;border-radius:8px;position:relative;overflow:hidden;background:var(--blue-p);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;font-weight:700}
+    .pp-item img{width:100%;height:100%;object-fit:cover}
+    .pp-item .del{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;cursor:pointer;font-size:.7rem;display:flex;align-items:center;justify-content:center}
+
+    /* 별점 */
+    .stars{display:inline-flex;gap:.3rem;font-size:1.8rem;cursor:pointer;user-select:none}
+    .star{color:#e2e2e2;transition:transform .15s,color .15s}
+    .star:hover{transform:scale(1.15)}
+    .star.on{color:#ffc94d}
+    .rating-wrap{display:flex;align-items:center;gap:1rem}
+    .rating-num{font-size:1.1rem;font-weight:800;color:var(--blue)}
+
+    /* 액션 */
+    .actions{display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.6rem;flex-wrap:wrap}
+    .btn{font-family:var(--font);font-size:.88rem;font-weight:700;padding:.75rem 1.7rem;border-radius:50px;cursor:pointer;border:none;transition:transform .2s,box-shadow .2s,background .2s}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-blue{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(77,168,218,.28)}
+    .btn-blue:hover{background:var(--blue-d)}
+    .btn-ghost{background:transparent;color:var(--sub);border:1.5px solid var(--border)}
+    .btn-ghost:hover{color:var(--blue);border-color:var(--blue)}
+
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:.8rem 1.4rem;border-radius:50px;font-size:.84rem;font-weight:600;box-shadow:0 10px 30px rgba(30,58,76,.25);opacity:0;transition:all .3s;z-index:200}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+    /* 모달 공통 */
+    .modal-mask{position:fixed;inset:0;background:rgba(30,58,76,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500;padding:1rem}
+    .modal-mask.on{display:flex;animation:fi .2s ease}
+    @keyframes fi{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--card);border-radius:18px;width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(30,58,76,.3);animation:su .25s ease}
+    @keyframes su{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .modal-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .modal-head h3{font-size:1.05rem;font-weight:800}
+    .modal-head small{font-size:.72rem;color:var(--sub);font-weight:500;display:block;margin-top:.15rem}
+    .modal-close{background:none;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;color:var(--sub);transition:background .15s,color .15s}
+    .modal-close:hover{background:var(--bg);color:var(--text)}
+    .modal-body{padding:1.3rem 1.5rem;overflow-y:auto;flex:1}
+    .modal-foot{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.6rem;justify-content:flex-end;background:var(--bg)}
+
+    /* 커버 업로드 모달 */
+    .drop{border:2px dashed var(--blue-s);border-radius:var(--r);padding:2.5rem 1.5rem;text-align:center;background:var(--blue-p);color:var(--sub);cursor:pointer;transition:all .2s}
+    .drop:hover,.drop.hover{border-color:var(--blue);background:var(--blue-s)}
+    .drop .ic{font-size:2.2rem;margin-bottom:.5rem}
+    .drop .tx{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.25rem}
+    .drop .hint{font-size:.75rem}
+    .drop-or{display:flex;align-items:center;gap:.8rem;margin:1.2rem 0;color:var(--sub);font-size:.72rem;font-weight:600}
+    .drop-or::before,.drop-or::after{content:'';flex:1;height:1px;background:var(--border)}
+    .preset-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem}
+    .pst{aspect-ratio:1;border-radius:10px;cursor:pointer;border:2.5px solid transparent;transition:transform .15s,border-color .15s;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff}
+    .pst:hover{transform:scale(1.04)}
+    .pst.picked{border-color:var(--blue)}
+    .pg1{background:linear-gradient(140deg,#a8d8ea,#4da8da)}
+    .pg2{background:linear-gradient(140deg,#ffd6a5,#ffb26b)}
+    .pg3{background:linear-gradient(140deg,#c7e8c5,#5dba8a)}
+    .pg4{background:linear-gradient(140deg,#e0c8f0,#9b6fc8)}
+    .pg5{background:linear-gradient(140deg,#f5c6c6,#e07070)}
+    .pg6{background:linear-gradient(140deg,#c8e8f5,#5ab0d8)}
+    .pg7{background:linear-gradient(140deg,#ffe5c8,#e8a060)}
+    .pg8{background:linear-gradient(140deg,#d4f0e4,#50a878)}
+    .pg9{background:linear-gradient(140deg,#e8d8ff,#7a5fcc)}
+    .pg10{background:linear-gradient(140deg,#ffe4b8,#e89b3c)}
+    .pg11{background:linear-gradient(140deg,#c4e0ff,#5a8dd8)}
+    .pg12{background:linear-gradient(140deg,#ffd4e0,#e06f9b)}
+    .preset-ttl{font-size:.78rem;font-weight:700;margin-bottom:.7rem;color:var(--sub)}
+
+    /* 지도 picker 모달 */
+    .pick-search{display:flex;gap:.5rem;margin-bottom:1rem}
+    .pick-search input{flex:1;height:42px;border:1.5px solid var(--border);border-radius:50px;padding:0 1.2rem;font-family:var(--font);font-size:.88rem;outline:none}
+    .pick-search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,168,218,.12)}
+    .pick-search button{height:42px;padding:0 1.2rem;background:var(--blue);color:#fff;border:none;border-radius:50px;font-family:var(--font);font-size:.82rem;font-weight:700;cursor:pointer}
+
+    .map-plc{height:260px;border-radius:var(--r);background:repeating-linear-gradient(0deg,#e6eef6,#e6eef6 1px,#f1f6fb 1px,#f1f6fb 40px),repeating-linear-gradient(90deg,#e6eef6,#e6eef6 1px,#f1f6fb 1px,#f1f6fb 40px);background-color:#f1f6fb;position:relative;overflow:hidden;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.3rem;color:var(--sub)}
+    .map-plc::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(77,168,218,.08),transparent 60%)}
+    .map-plc .g-logo{font-size:.74rem;font-weight:800;letter-spacing:.05em;color:#5f6368;background:#fff;padding:.2rem .6rem;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15);position:absolute;top:10px;left:10px}
+    .map-plc .g-logo b{color:#4285F4}
+    .map-plc .g-logo i{color:#EA4335;font-style:normal}
+    .map-plc .g-logo em{color:#FBBC04;font-style:normal}
+    .map-plc .g-logo u{color:#34A853;text-decoration:none}
+    .map-plc .ic{font-size:2rem;z-index:1}
+    .map-plc .tx{font-size:.82rem;font-weight:600;z-index:1}
+    .map-plc .hint{font-size:.7rem;z-index:1;opacity:.8}
+
+    .pick-results{margin-top:1rem;max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:10px}
+    .pick-res{padding:.7rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+    .pick-res:last-child{border-bottom:none}
+    .pick-res:hover,.pick-res.sel{background:var(--blue-p)}
+    .pick-res-name{font-size:.85rem;font-weight:700;margin-bottom:.1rem}
+    .pick-res-addr{font-size:.72rem;color:var(--sub)}
+
+    @media(max-width:768px){
+      nav{display:none}.hbg{display:flex}
+      .row2,.row3,.row4{grid-template-columns:1fr}
+      .cost-wrap{grid-template-columns:1fr 1fr;gap:.45rem}
+      .krw-view{grid-column:1/-1}
+      .sec{padding:1.3rem 1.1rem}
+      .preset-grid{grid-template-columns:repeat(4,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="hd">
+    <a href="index.html" class="logo"><span class="j">Jisu</span><span class="l">Log</span></a>
+    <nav>
+      <a href="index.html">피드</a>
+      <a href="my-trips.html">내 여행</a>
+      <a href="explore.html">탐색</a>
+      <a href="trip-new.html" class="nav-btn on">+ 새 여행</a>
+    </nav>
+    <button class="hbg" onclick="toggleNav()" aria-label="메뉴"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="mnav" id="mn">
+  <a href="index.html" onclick="toggleNav()">피드</a>
+  <a href="my-trips.html" onclick="toggleNav()">내 여행</a>
+  <a href="explore.html" onclick="toggleNav()">탐색</a>
+  <a href="trip-new.html" onclick="toggleNav()">+ 새 여행</a>
+</div>
+
+<div class="wrap">
+  <div class="page-title">새 여행 기록 ✈️</div>
+  <div class="page-sub">여행의 흐름을 하나씩 채워보세요. 장소별로 사진도 바로 정리할 수 있어요.</div>
+
+  <!-- 1. 기본 정보 -->
+  <section class="sec">
+    <div class="sec-title"><span class="sec-num">1</span>기본 정보</div>
+    <div class="sec-sub">여행 제목, 나라, 기간을 입력하세요.</div>
+
+    <div class="field">
+      <label class="lbl">커버 이미지 <span class="opt">선택</span></label>
+      <div class="cover-up" id="coverUp" onclick="openCoverModal()">
+        <div class="ic">🖼️</div>
+        <div class="tx">클릭해서 커버 이미지 업로드</div>
+        <div class="hint">가로 3:1 비율 권장 · JPG/PNG 10MB 이하</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">여행 제목</label>
+      <input class="inp" type="text" placeholder="예: 도쿄 3박 4일 벚꽃 여행"/>
+    </div>
+
+    <div class="row3">
+      <div class="field">
+        <label class="lbl">나라</label>
+        <input class="inp" id="countryInp" list="countryList" placeholder="나라 검색..." autocomplete="off"/>
+        <datalist id="countryList"></datalist>
+      </div>
+      <div class="field">
+        <label class="lbl">도시</label>
+        <input class="inp" id="cityInp" list="cityList" placeholder="도시 입력 (나라 선택 후 추천)" autocomplete="off"/>
+        <datalist id="cityList"></datalist>
+      </div>
+      <div class="field">
+        <label class="lbl">동행</label>
+        <select class="sel">
+          <option>혼자</option><option>커플</option><option>가족</option><option>친구</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label class="lbl">출발일</label>
+        <input class="inp" type="date"/>
+      </div>
+      <div class="field">
+        <label class="lbl">도착일</label>
+        <input class="inp" type="date"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">태그 <span class="opt">엔터로 추가 · 최대 5개 · 추천 클릭 가능</span></label>
+      <div class="tag-box" id="tagBox">
+        <span class="chip">#혼자여행 <button onclick="removeChip(this)" aria-label="삭제">×</button></span>
+        <span class="chip">#벚꽃 <button onclick="removeChip(this)" aria-label="삭제">×</button></span>
+        <input class="chip-input" id="tagInput" type="text" placeholder="태그 입력 후 엔터..."/>
+      </div>
+      <div class="tag-sugg" id="tagSugg"></div>
+    </div>
+  </section>
+
+  <!-- 2. 일정 -->
+  <section class="sec">
+    <div class="sec-title"><span class="sec-num">2</span>일정 & 동선</div>
+    <div class="sec-sub">Day 별로 방문한 장소를 추가하세요. "지도에서 선택"을 누르면 장소 이름/주소가 자동으로 채워집니다. 각 장소에 사진을 바로 첨부할 수 있어요.</div>
+
+    <div id="days"></div>
+    <button class="add-day" onclick="addDay()">＋ Day 추가</button>
+  </section>
+
+  <!-- 3. 평점 & 후기 -->
+  <section class="sec">
+    <div class="sec-title"><span class="sec-num">3</span>여행 평점 & 후기</div>
+    <div class="sec-sub">다음에 이 여행을 다시 볼 나에게 남기는 한마디.</div>
+
+    <div class="field">
+      <label class="lbl">별점</label>
+      <div class="rating-wrap">
+        <div class="stars" id="stars">
+          <span class="star" data-v="1">★</span>
+          <span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span>
+          <span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+        <span class="rating-num" id="ratingNum">—</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">총평 <span class="opt">선택</span></label>
+      <textarea class="txa" placeholder="이 여행을 한 줄로 정의하자면..."></textarea>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="saveDraft()">임시 저장</button>
+    <button class="btn btn-blue" onclick="submitTrip()">✈️ 여행 발행하기</button>
+  </div>
+</div>
+
+<!-- 커버 이미지 업로드 모달 -->
+<div class="modal-mask" id="coverModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>🖼️ 커버 이미지 업로드</h3>
+        <small>파일을 끌어다 놓거나 프리셋에서 골라보세요</small>
+      </div>
+      <button class="modal-close" onclick="closeCoverModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="drop" id="drop" onclick="document.getElementById('coverFile').click()">
+        <div class="ic">📤</div>
+        <div class="tx">여기에 이미지를 끌어다 놓거나 클릭</div>
+        <div class="hint">JPG / PNG / WebP · 10MB 이하</div>
+        <input type="file" id="coverFile" accept="image/*" hidden/>
+      </div>
+
+      <div class="drop-or">또는 프리셋에서 고르기</div>
+
+      <div class="preset-ttl">여행 무드 프리셋</div>
+      <div class="preset-grid" id="presetGrid">
+        <div class="pst pg1" data-pg="pg1">🌸</div>
+        <div class="pst pg2" data-pg="pg2">🥐</div>
+        <div class="pst pg3" data-pg="pg3">🌴</div>
+        <div class="pst pg4" data-pg="pg4">🏯</div>
+        <div class="pst pg5" data-pg="pg5">🍕</div>
+        <div class="pst pg6" data-pg="pg6">🌊</div>
+        <div class="pst pg7" data-pg="pg7">🗼</div>
+        <div class="pst pg8" data-pg="pg8">🍀</div>
+        <div class="pst pg9" data-pg="pg9">🎨</div>
+        <div class="pst pg10" data-pg="pg10">🏜️</div>
+        <div class="pst pg11" data-pg="pg11">🏔️</div>
+        <div class="pst pg12" data-pg="pg12">🌆</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeCoverModal()">취소</button>
+      <button class="btn btn-blue" onclick="applyCover()">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 장소 선택 (지도) 모달 -->
+<div class="modal-mask" id="mapModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>🗺️ 지도에서 장소 선택</h3>
+        <small>Google Maps Places API 연결 예정 — 지금은 검색 결과 더미</small>
+      </div>
+      <button class="modal-close" onclick="closeMapModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pick-search">
+        <input type="text" id="pickQ" placeholder="예: 이치란 라멘, 에펠탑, 시부야 스크램블..."/>
+        <button onclick="searchPlaces()">검색</button>
+      </div>
+      <div class="map-plc">
+        <div class="g-logo"><b>G</b><i>o</i><em>o</em><u>g</u><b>l</b><i>e</i> Maps</div>
+        <div class="ic">🗺️</div>
+        <div class="tx">API 키 연결 시 여기에 실제 지도가 표시됩니다</div>
+        <div class="hint">장소 클릭 → 자동으로 이름·주소·좌표가 폼에 채워짐</div>
+      </div>
+      <div class="pick-results" id="pickRes"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeMapModal()">취소</button>
+      <button class="btn btn-blue" onclick="applyPickedPlace()">이 장소 선택</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 기본 네비 ===== */
+function toggleNav(){document.getElementById('mn').classList.toggle('open')}
+window.addEventListener('scroll',function(){document.getElementById('hd').classList.toggle('sh',scrollY>8)})
+
+/* ===== 데이터 ===== */
+/* 주요국 리스트 — 실제 서비스에선 REST Countries API 사용 권장:
+   fetch('https://restcountries.com/v3.1/all?fields=name,cca2,flag,translations')
+*/
+const COUNTRIES=[
+  {k:'KR',ko:'대한민국',f:'🇰🇷'},{k:'JP',ko:'일본',f:'🇯🇵'},{k:'CN',ko:'중국',f:'🇨🇳'},
+  {k:'TW',ko:'대만',f:'🇹🇼'},{k:'HK',ko:'홍콩',f:'🇭🇰'},{k:'TH',ko:'태국',f:'🇹🇭'},
+  {k:'VN',ko:'베트남',f:'🇻🇳'},{k:'PH',ko:'필리핀',f:'🇵🇭'},{k:'ID',ko:'인도네시아',f:'🇮🇩'},
+  {k:'MY',ko:'말레이시아',f:'🇲🇾'},{k:'SG',ko:'싱가포르',f:'🇸🇬'},{k:'IN',ko:'인도',f:'🇮🇳'},
+  {k:'NP',ko:'네팔',f:'🇳🇵'},{k:'AE',ko:'아랍에미리트',f:'🇦🇪'},{k:'TR',ko:'튀르키예',f:'🇹🇷'},
+  {k:'FR',ko:'프랑스',f:'🇫🇷'},{k:'DE',ko:'독일',f:'🇩🇪'},{k:'IT',ko:'이탈리아',f:'🇮🇹'},
+  {k:'ES',ko:'스페인',f:'🇪🇸'},{k:'GB',ko:'영국',f:'🇬🇧'},{k:'CH',ko:'스위스',f:'🇨🇭'},
+  {k:'AT',ko:'오스트리아',f:'🇦🇹'},{k:'NL',ko:'네덜란드',f:'🇳🇱'},{k:'BE',ko:'벨기에',f:'🇧🇪'},
+  {k:'PT',ko:'포르투갈',f:'🇵🇹'},{k:'GR',ko:'그리스',f:'🇬🇷'},{k:'CZ',ko:'체코',f:'🇨🇿'},
+  {k:'PL',ko:'폴란드',f:'🇵🇱'},{k:'HU',ko:'헝가리',f:'🇭🇺'},{k:'NO',ko:'노르웨이',f:'🇳🇴'},
+  {k:'SE',ko:'스웨덴',f:'🇸🇪'},{k:'FI',ko:'핀란드',f:'🇫🇮'},{k:'DK',ko:'덴마크',f:'🇩🇰'},
+  {k:'IS',ko:'아이슬란드',f:'🇮🇸'},{k:'IE',ko:'아일랜드',f:'🇮🇪'},{k:'US',ko:'미국',f:'🇺🇸'},
+  {k:'CA',ko:'캐나다',f:'🇨🇦'},{k:'MX',ko:'멕시코',f:'🇲🇽'},{k:'BR',ko:'브라질',f:'🇧🇷'},
+  {k:'AR',ko:'아르헨티나',f:'🇦🇷'},{k:'PE',ko:'페루',f:'🇵🇪'},{k:'CL',ko:'칠레',f:'🇨🇱'},
+  {k:'AU',ko:'호주',f:'🇦🇺'},{k:'NZ',ko:'뉴질랜드',f:'🇳🇿'},{k:'EG',ko:'이집트',f:'🇪🇬'},
+  {k:'MA',ko:'모로코',f:'🇲🇦'},{k:'ZA',ko:'남아프리카공화국',f:'🇿🇦'},{k:'KE',ko:'케냐',f:'🇰🇪'},
+  {k:'RU',ko:'러시아',f:'🇷🇺'},{k:'IL',ko:'이스라엘',f:'🇮🇱'}
+];
+
+/* 나라별 주요 도시 */
+const CITIES={
+  KR:['서울','부산','제주','경주','전주','강릉','여수','속초'],
+  JP:['도쿄','오사카','교토','후쿠오카','삿포로','오키나와','나고야','요코하마','나라','가마쿠라'],
+  CN:['베이징','상하이','시안','청두','광저우','항저우'],
+  TW:['타이베이','타이중','가오슝','화롄'],
+  HK:['홍콩','마카오'],
+  TH:['방콕','치앙마이','푸껫','파타야','끄라비','꼬사무이'],
+  VN:['하노이','호치민','다낭','하롱베이','나트랑','호이안'],
+  PH:['세부','보라카이','마닐라','팔라완'],
+  ID:['발리','자카르타','족자카르타'],
+  MY:['쿠알라룸푸르','코타키나발루','말라카'],
+  SG:['싱가포르'],
+  IN:['델리','뭄바이','자이푸르','바라나시','아그라'],
+  NP:['카트만두','포카라'],
+  AE:['두바이','아부다비'],
+  TR:['이스탄불','카파도키아','안탈리아'],
+  FR:['파리','니스','마르세유','리옹','보르도','스트라스부르'],
+  DE:['베를린','뮌헨','프랑크푸르트','함부르크','쾰른'],
+  IT:['로마','피렌체','베네치아','밀라노','나폴리','시칠리아'],
+  ES:['바르셀로나','마드리드','세비야','그라나다','발렌시아'],
+  GB:['런던','에든버러','옥스퍼드','맨체스터'],
+  CH:['취리히','루체른','인터라켄','체르마트'],
+  AT:['빈','잘츠부르크','할슈타트'],
+  NL:['암스테르담','로테르담'],
+  BE:['브뤼셀','브뤼헤','안트베르펜'],
+  PT:['리스본','포르투'],
+  GR:['아테네','산토리니','미코노스'],
+  CZ:['프라하','체스키크룸로프'],
+  PL:['바르샤바','크라쿠프'],
+  HU:['부다페스트'],
+  NO:['오슬로','베르겐','트롬쇠'],
+  SE:['스톡홀름','예테보리'],
+  FI:['헬싱키','로바니에미'],
+  DK:['코펜하겐'],
+  IS:['레이캬비크'],
+  IE:['더블린'],
+  US:['뉴욕','로스앤젤레스','샌프란시스코','시카고','라스베이거스','하와이','시애틀','보스턴','올랜도'],
+  CA:['밴쿠버','토론토','몬트리올','퀘벡'],
+  MX:['멕시코시티','칸쿤','툴룸'],
+  BR:['리우데자네이루','상파울루'],
+  AR:['부에노스아이레스'],
+  PE:['리마','쿠스코'],
+  CL:['산티아고'],
+  AU:['시드니','멜버른','골드코스트','케언스','퍼스'],
+  NZ:['오클랜드','퀸스타운'],
+  EG:['카이로','룩소르'],
+  MA:['마라케시','페스','카사블랑카'],
+  ZA:['케이프타운','요하네스버그'],
+  KE:['나이로비'],
+  RU:['모스크바','상트페테르부르크'],
+  IL:['예루살렘','텔아비브']
+};
+
+/* 추천 태그 */
+const SUGG_TAGS=['혼자여행','커플여행','가족여행','친구여행','가성비','럭셔리','뷰맛집','미식여행','사진명소','자연힐링','도시감성','카페투어','벚꽃','단풍','바다','역사문화','쇼핑','야경'];
+
+/* 환율 (정적 데모 — 실제는 https://open.er-api.com/v6/latest/KRW 같은 API 주기적 호출) */
+const FX={KRW:1, USD:1380, JPY:9.1, EUR:1490, GBP:1770, CNY:189, THB:38, VND:0.054, PHP:24, IDR:0.085, MYR:310, SGD:1020, HKD:177, TWD:43, INR:16.4, AUD:895, CAD:1010, CHF:1545, TRY:35};
+
+/* 주소/장소 더미 (Google Places 연결 전 시연용) */
+const DUMMY_PLACES=[
+  {n:'이치란 라멘 신주쿠점',a:'일본 도쿄도 신주쿠구 신주쿠 3초메',lat:35.6929,lng:139.7049},
+  {n:'우에노 공원',a:'일본 도쿄도 다이토구 우에노공원',lat:35.7156,lng:139.7714},
+  {n:'아사쿠사 센소지',a:'일본 도쿄도 다이토구 아사쿠사 2-3-1',lat:35.7148,lng:139.7967},
+  {n:'도쿄 스카이트리',a:'일본 도쿄도 스미다구 오시아게 1-1-2',lat:35.7101,lng:139.8107},
+  {n:'시부야 스크램블 교차로',a:'일본 도쿄도 시부야구 시부야 2초메',lat:35.6595,lng:139.7006},
+  {n:'에펠탑',a:'프랑스 파리 Champ de Mars',lat:48.8584,lng:2.2945},
+  {n:'루브르 박물관',a:'프랑스 파리 Rue de Rivoli',lat:48.8606,lng:2.3376},
+  {n:'사그라다 파밀리아',a:'스페인 바르셀로나 Carrer de Mallorca',lat:41.4036,lng:2.1744},
+  {n:'콜로세움',a:'이탈리아 로마 Piazza del Colosseo',lat:41.8902,lng:12.4922},
+  {n:'카오산로드',a:'태국 방콕 Khao San Road',lat:13.7587,lng:100.4980},
+  {n:'마이애미 비치',a:'미국 플로리다 Miami Beach',lat:25.7907,lng:-80.1300}
+];
+
+/* ===== 나라/도시 datalist 렌더 ===== */
+(function initCountryList(){
+  const dl=document.getElementById('countryList');
+  COUNTRIES.forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c.ko+' '+c.f;
+    o.dataset.code=c.k;
+    dl.appendChild(o);
+  });
+})();
+function getSelectedCountryCode(val){
+  const hit=COUNTRIES.find(c=>val.startsWith(c.ko));
+  return hit?hit.k:null;
+}
+document.getElementById('countryInp').addEventListener('input',e=>{
+  const code=getSelectedCountryCode(e.target.value.trim());
+  const dl=document.getElementById('cityList');
+  dl.innerHTML='';
+  if(code&&CITIES[code]){
+    CITIES[code].forEach(city=>{
+      const o=document.createElement('option');
+      o.value=city;
+      dl.appendChild(o);
+    });
+  }
+});
+
+/* ===== 태그 — IME 버그 수정 + 추천 ===== */
+const tagInput=document.getElementById('tagInput');
+let isComposing=false;
+tagInput.addEventListener('compositionstart',()=>isComposing=true);
+tagInput.addEventListener('compositionend',()=>{setTimeout(()=>isComposing=false,0)});
+tagInput.addEventListener('keydown',function(e){
+  if(e.key!=='Enter') return;
+  /* IME 조합 중이거나 keyCode 229면 무시 (한글 입력 중 더블 엔터 버그 방지) */
+  if(isComposing||e.keyCode===229||e.isComposing){return;}
+  e.preventDefault();
+  addTagFromInput();
+});
+function addTagFromInput(){
+  const v=tagInput.value.trim().replace(/^#/,'');
+  tagInput.value='';
+  if(!v)return;
+  addTag(v);
+}
+function addTag(v){
+  const box=document.getElementById('tagBox');
+  const exist=Array.from(box.querySelectorAll('.chip')).some(c=>c.textContent.replace(/[#×\s]/g,'')===v);
+  if(exist){showToast('이미 추가된 태그입니다');return;}
+  const chips=box.querySelectorAll('.chip').length;
+  if(chips>=5){showToast('태그는 최대 5개까지 추가할 수 있어요');return;}
+  const chip=document.createElement('span');
+  chip.className='chip';
+  chip.innerHTML='#'+v+' <button onclick="removeChip(this)" aria-label="삭제">×</button>';
+  box.insertBefore(chip,tagInput);
+  updateSuggState();
+}
+function removeChip(btn){btn.parentElement.remove();updateSuggState();}
+function updateSuggState(){
+  const existing=Array.from(document.querySelectorAll('#tagBox .chip')).map(c=>c.textContent.replace(/[#×\s]/g,''));
+  document.querySelectorAll('.sugg-chip').forEach(s=>{
+    s.classList.toggle('picked',existing.includes(s.dataset.t));
+  });
+}
+(function renderSugg(){
+  const wrap=document.getElementById('tagSugg');
+  SUGG_TAGS.forEach(t=>{
+    const el=document.createElement('button');
+    el.className='sugg-chip';
+    el.dataset.t=t;
+    el.textContent='#'+t;
+    el.addEventListener('click',()=>addTag(t));
+    wrap.appendChild(el);
+  });
+  updateSuggState();
+})();
+
+/* ===== Day/Place 빌더 ===== */
+function addDay(){
+  const el=document.createElement('div');
+  el.className='day';
+  el.innerHTML=`
+    <div class="day-head">
+      <div class="day-title"><span class="dot"></span>Day <span class="dnum"></span></div>
+      <button class="day-del" onclick="removeDay(this)">✕ 삭제</button>
+    </div>
+    <div class="places"></div>
+    <button class="add-place" onclick="addPlace(this)">＋ 장소 추가</button>
+  `;
+  document.getElementById('days').appendChild(el);
+  addPlace(el.querySelector('.add-place'));
+  renumberDays();
+}
+function removeDay(btn){
+  if(!confirm('이 Day 전체를 삭제할까요?'))return;
+  btn.closest('.day').remove();renumberDays();
+}
+function renumberDays(){
+  document.querySelectorAll('#days .day').forEach((d,i)=>{
+    d.querySelector('.dnum').textContent=(i+1);
+  });
+}
+function addPlace(btn){
+  const places=btn.closest('.day').querySelector('.places');
+  const p=document.createElement('div');
+  p.className='place';
+  p.innerHTML=`
+    <div class="place-head">
+      <span class="place-idx">장소 <span class="pnum"></span></span>
+      <button class="place-del" onclick="removePlace(this)" aria-label="삭제">×</button>
+    </div>
+
+    <div class="field">
+      <div class="place-pick">
+        <input class="inp pc-name" type="text" placeholder="장소 이름 (직접 입력 or 지도에서 선택)"/>
+        <button class="pick-btn" type="button" onclick="openMapModal(this)">🗺️ 지도에서</button>
+      </div>
+      <div class="pc-meta">📍 <span class="pc-addr"></span></div>
+    </div>
+
+    <div class="row2">
+      <div class="field"><input class="inp" type="text" placeholder="🏷️ 주소 / 지역 (자동/수동)"/></div>
+      <div class="field">
+        <select class="sel">
+          <option>교통</option><option>숙박</option><option>식비</option>
+          <option>쇼핑</option><option>관광</option><option>기타</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label class="lbl" style="font-size:.7rem">💰 금액</label>
+        <div class="cost-wrap">
+          <select class="sel cur-sel" onchange="recalcKrw(this)">
+            <option value="KRW">KRW ₩</option>
+            <option value="USD">USD $</option>
+            <option value="JPY">JPY ¥</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="CNY">CNY ¥</option>
+            <option value="THB">THB ฿</option>
+            <option value="VND">VND ₫</option>
+            <option value="PHP">PHP ₱</option>
+            <option value="IDR">IDR Rp</option>
+            <option value="MYR">MYR RM</option>
+            <option value="SGD">SGD S$</option>
+            <option value="HKD">HKD HK$</option>
+            <option value="TWD">TWD NT$</option>
+            <option value="INR">INR ₹</option>
+            <option value="AUD">AUD A$</option>
+            <option value="CAD">CAD C$</option>
+            <option value="CHF">CHF</option>
+            <option value="TRY">TRY ₺</option>
+          </select>
+          <input class="inp cost-amt" type="number" min="0" placeholder="0" oninput="recalcKrw(this)"/>
+          <div class="krw-view empty">≈ ₩0</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" style="font-size:.7rem">⏰ 방문 시간</label>
+        <input class="inp" type="time"/>
+      </div>
+    </div>
+
+    <div class="field"><textarea class="txa" placeholder="메모: 인상 깊었던 포인트, 팁, 분위기..."></textarea></div>
+
+    <div class="place-photos">
+      <div class="pp-head">📸 이 장소의 사진</div>
+      <div class="pp-grid">
+        <div class="pp-add" onclick="addPlacePhoto(this)">
+          <div>＋</div>
+          <div style="font-size:.58rem">추가</div>
+        </div>
+      </div>
+    </div>
+  `;
+  places.appendChild(p);
+  renumberPlaces(btn.closest('.day'));
+}
+function removePlace(btn){
+  const day=btn.closest('.day');
+  btn.closest('.place').remove();renumberPlaces(day);
+}
+function renumberPlaces(day){
+  day.querySelectorAll('.place').forEach((p,i)=>{
+    p.querySelector('.pnum').textContent=(i+1);
+  });
+}
+
+/* ===== 금액 → 원화 변환 ===== */
+function recalcKrw(el){
+  const wrap=el.closest('.cost-wrap');
+  const cur=wrap.querySelector('.cur-sel').value;
+  const amt=parseFloat(wrap.querySelector('.cost-amt').value||'0');
+  const view=wrap.querySelector('.krw-view');
+  if(!amt){view.textContent='≈ ₩0';view.classList.add('empty');return;}
+  const krw=Math.round(amt*(FX[cur]||1));
+  view.textContent='≈ ₩'+krw.toLocaleString();
+  view.classList.remove('empty');
+}
+
+/* ===== 장소별 사진 (File API + Object URL) ===== */
+const placePhotoUrls=[];/* revokeObjectURL용 누적 */
+function addPlacePhoto(btn){
+  /* 각 place마다 고유 file input 생성 */
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';input.multiple=true;
+  input.onchange=e=>{
+    const files=Array.from(e.target.files||[]);
+    const grid=btn.parentElement;
+    files.forEach(f=>{
+      const url=URL.createObjectURL(f);
+      placePhotoUrls.push(url);
+      const item=document.createElement('div');
+      item.className='pp-item';
+      item.innerHTML=`<img src="${url}" alt=""><button class="del" onclick="removePlacePhoto(this)">×</button>`;
+      grid.insertBefore(item,btn);
+    });
+  };
+  input.click();
+}
+function removePlacePhoto(btn){btn.parentElement.remove();}
+window.addEventListener('beforeunload',()=>{placePhotoUrls.forEach(u=>URL.revokeObjectURL(u));});
+
+/* ===== 커버 이미지 모달 ===== */
+let coverPickedPreset=null, coverPickedUrl=null;
+function openCoverModal(){document.getElementById('coverModal').classList.add('on');}
+function closeCoverModal(){document.getElementById('coverModal').classList.remove('on');}
+document.getElementById('coverModal').addEventListener('click',e=>{if(e.target.id==='coverModal')closeCoverModal();});
+document.getElementById('presetGrid').addEventListener('click',e=>{
+  const pst=e.target.closest('.pst');if(!pst)return;
+  document.querySelectorAll('.pst').forEach(x=>x.classList.remove('picked'));
+  pst.classList.add('picked');
+  coverPickedPreset=pst.dataset.pg;
+  coverPickedUrl=null;
+});
+document.getElementById('coverFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>10*1024*1024){showToast('10MB 이하 이미지만 업로드 가능');return;}
+  if(coverPickedUrl)URL.revokeObjectURL(coverPickedUrl);
+  coverPickedUrl=URL.createObjectURL(f);
+  coverPickedPreset=null;
+  document.querySelectorAll('.pst').forEach(x=>x.classList.remove('picked'));
+  showToast('이미지 준비 완료 — "적용" 클릭');
+});
+/* 드래그앤드롭 */
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hover');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hover');}));
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/'))return;
+  document.getElementById('coverFile').files=e.dataTransfer.files;
+  document.getElementById('coverFile').dispatchEvent(new Event('change'));
+});
+function applyCover(){
+  const cov=document.getElementById('coverUp');
+  cov.classList.add('has');
+  cov.innerHTML='';
+  if(coverPickedUrl){
+    cov.innerHTML=`<img class="cv-img" src="${coverPickedUrl}" alt=""><div class="cv-act"><button onclick="event.stopPropagation();openCoverModal()">변경</button><button onclick="event.stopPropagation();clearCover()">삭제</button></div>`;
+  }else if(coverPickedPreset){
+    cov.classList.remove('has');
+    cov.innerHTML=`<div style="position:absolute;inset:0" class="${coverPickedPreset}"></div><div class="cv-act"><button onclick="event.stopPropagation();openCoverModal()">변경</button><button onclick="event.stopPropagation();clearCover()">삭제</button></div>`;
+  }else{
+    cov.classList.remove('has');
+    cov.innerHTML=`<div class="ic">🖼️</div><div class="tx">클릭해서 커버 이미지 업로드</div><div class="hint">가로 3:1 비율 권장 · JPG/PNG 10MB 이하</div>`;
+  }
+  closeCoverModal();
+  showToast('커버 이미지 적용됨');
+}
+function clearCover(){
+  coverPickedUrl=null;coverPickedPreset=null;
+  document.querySelectorAll('.pst').forEach(x=>x.classList.remove('picked'));
+  const cov=document.getElementById('coverUp');
+  cov.classList.remove('has');
+  cov.innerHTML=`<div class="ic">🖼️</div><div class="tx">클릭해서 커버 이미지 업로드</div><div class="hint">가로 3:1 비율 권장 · JPG/PNG 10MB 이하</div>`;
+}
+
+/* ===== 장소 선택 (지도) 모달 — Google Places API 자리 ===== */
+let mapPickTarget=null, mapPickedItem=null;
+function openMapModal(btn){
+  mapPickTarget=btn.closest('.place');
+  mapPickedItem=null;
+  document.getElementById('pickQ').value='';
+  document.getElementById('pickRes').innerHTML='';
+  searchPlaces();
+  document.getElementById('mapModal').classList.add('on');
+}
+function closeMapModal(){document.getElementById('mapModal').classList.remove('on');}
+document.getElementById('mapModal').addEventListener('click',e=>{if(e.target.id==='mapModal')closeMapModal();});
+function searchPlaces(){
+  const q=document.getElementById('pickQ').value.trim().toLowerCase();
+  const list=q
+    ? DUMMY_PLACES.filter(p=>p.n.toLowerCase().includes(q)||p.a.toLowerCase().includes(q))
+    : DUMMY_PLACES;
+  const wrap=document.getElementById('pickRes');
+  wrap.innerHTML='';
+  if(!list.length){wrap.innerHTML='<div class="pick-res"><div class="pick-res-addr">일치하는 장소가 없습니다. 장소 이름을 직접 입력하거나 다른 키워드로 검색하세요.</div></div>';return;}
+  list.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='pick-res';
+    el.innerHTML=`<div class="pick-res-name">📍 ${p.n}</div><div class="pick-res-addr">${p.a} · ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>`;
+    el.addEventListener('click',()=>{
+      document.querySelectorAll('.pick-res').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      mapPickedItem=p;
+    });
+    wrap.appendChild(el);
+  });
+}
+document.getElementById('pickQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchPlaces();}});
+function applyPickedPlace(){
+  if(!mapPickedItem){showToast('목록에서 장소를 선택해 주세요');return;}
+  if(!mapPickTarget)return;
+  mapPickTarget.querySelector('.pc-name').value=mapPickedItem.n;
+  /* 주소 입력(두 번째 row의 첫 input) */
+  const addrInp=mapPickTarget.querySelectorAll('input[type="text"]')[1];
+  if(addrInp)addrInp.value=mapPickedItem.a;
+  const meta=mapPickTarget.querySelector('.pc-meta');
+  meta.classList.add('on');
+  meta.querySelector('.pc-addr').textContent=mapPickedItem.a+' · '+mapPickedItem.lat.toFixed(4)+', '+mapPickedItem.lng.toFixed(4);
+  closeMapModal();
+  showToast('장소가 적용되었습니다');
+}
+
+/* ===== 별점 ===== */
+let rating=0;
+document.querySelectorAll('#stars .star').forEach(s=>{
+  s.addEventListener('mouseenter',()=>paintStars(+s.dataset.v));
+  s.addEventListener('mouseleave',()=>paintStars(rating));
+  s.addEventListener('click',()=>{
+    rating=+s.dataset.v;paintStars(rating);
+    document.getElementById('ratingNum').textContent=rating.toFixed(1);
+  });
+});
+function paintStars(n){
+  document.querySelectorAll('#stars .star').forEach(s=>{
+    s.classList.toggle('on',+s.dataset.v<=n);
+  });
+}
+
+/* ===== Toast & 액션 ===== */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function saveDraft(){showToast('✏️ 임시 저장되었습니다')}
+function submitTrip(){
+  showToast('✈️ 발행되었습니다 — 피드로 이동합니다');
+  setTimeout(()=>location.href='index.html',1400);
+}
+
+/* ===== 초기 Day 2개 ===== */
+addDay();addDay();
+
+/* =========================================================
+   ★ Google Maps API 연결 예정 자리 ★
+   - 장소 선택 모달의 .map-plc 영역을 map div로 교체
+   - https://maps.googleapis.com/maps/api/js?key=YOUR_KEY&libraries=places&callback=initGMaps
+   - initGMaps(){ const map=new google.maps.Map(...); const ac=new google.maps.places.Autocomplete(inputEl); }
+   ========================================================= */
+</script>
+</body>
+</html>
